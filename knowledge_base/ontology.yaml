@@ -126,3 +126,9 @@ domains:
     color_light: "#2563eb"
     color_dark: "#60a5fa"
     order: 8
+  - id: cross_domain
+    label: ⑨ 跨领域拓展（几何 GNN / 最优传输）
+    description: 主线之外的跨领域高价值精读（如 2D 纸样图匹配、可微 Sinkhorn 最优传输与强归纳偏置轻量架构）
+    color_light: "#0284c7"
+    color_dark: "#38bdf8"
+    order: 9

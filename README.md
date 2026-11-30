@@ -24,7 +24,7 @@ edge-mt-lab/
 ├── .github/                  # GitHub Actions CI/Release、Dependabot、Issue & PR 模板
 ├── docs/
 │   ├── research-plan.md      # 硬件物理边界分析、四大研究主线与评测体系
-│   └── reading-list.md       # 77 条 / 85 篇经核验的前沿论文精读清单（含逐层量化/剪枝专题）
+│   └── reading-list.md       # 78 条 / 86 篇经核验的前沿论文精读清单（含逐层量化/剪枝与跨领域拓展）
 ├── knowledge_base/           # 统一可扩展研究知识图谱与可视化知识库（YAML 源 + 离线 HTML）
 ├── notes/                    # 论文精读笔记库与统一笔记模板
 ├── experiments/
@@ -63,7 +63,7 @@ make kb
 ## 导航文档
 
 - [研究总方案与四大实验主线](docs/research-plan.md)
-- [前沿文献精读清单（77 条 / 85 篇核验论文 + 四周路线图）](docs/reading-list.md)
+- [前沿文献精读清单（78 条 / 86 篇核验论文 + 四周路线图）](docs/reading-list.md)
 - [统一可视化研究知识图谱与维护指南](knowledge_base/README.md)
 - [论文笔记索引与模板](notes/README.md)
 - [实验目录与报告规范](experiments/README.md)
