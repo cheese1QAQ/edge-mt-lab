@@ -1,0 +1,76 @@
+# ==============================================================================
+# Edge-MT-Lab 知识库新论文入库模板（复制为 <module>-<short-name>-<year>.yaml）
+# 填完后执行 `make kb` 即可自动校验、跨论文合并重复节点并重新生成统一可视化知识库！
+# ==============================================================================
+# 规则说明：
+# 1. 若某节点（如 `bottleneck:activation-outliers` 或 `method:smoothquant`）已在知识库中存在，
+#    只需复用相同 `id`，构建器会自动合并 key_details / tags / references 并追加本论文到 source_papers！
+# 2. `node.type` 必须属于 ontology.yaml 定义的 8 类：
+#    paper | bottleneck | paradigm | method | metric | insight | challenge | qa
+# 3. `node.domain` 必须属于 ontology.yaml 定义的 8 域：
+#    fundamentals | evaluation | quantization | pruning | distillation | low_rank | architecture_ext | future
+# 4. `edge.relation` 必须属于 ontology.yaml 定义的 8 种语义关系：
+#    covers | sub_category_of | solves | mitigates | combines_with | evaluates_with | inspires | tradeoff_with
+
+paper:
+  id: "arxiv:XXXX.XXXXX"
+  module: 2
+  short_name: "ShortName"
+  title: "Full Paper Title"
+  authors: ["First Author", "Second Author"]
+  year: 2025
+  venue: "ICLR / NeurIPS / TACL / arXiv"
+  url: "https://arxiv.org/abs/XXXX.XXXXX"
+  note_path: "notes/02-shortname-2025.md"
+  status: "read" # read | reading | queued
+  one_liner: "一句话概括本文解决了什么瓶颈、核心创新是什么。"
+  takeaways:
+    - "核心结论 1"
+    - "核心结论 2"
+
+nodes:
+  # 复用已有节点（相同 id 会自动合并补充，不会产生重复节点）：
+  # - id: "method:smoothquant"
+  #   title: "SmoothQuant（逐通道平滑迁移）"
+  #   short_label: "SmoothQuant"
+  #   type: method
+  #   domain: quantization
+  #   summary: "..."
+  #   key_details:
+  #     - "从原论文精读补充的公式/消融细节"
+
+  # 新增本论文提出的新方法或新洞见：
+  - id: "method:example-method"
+    title: "示例方法名称"
+    short_label: "ExampleMethod"
+    type: method
+    domain: quantization
+    summary: "一句话精准定义。"
+    plain_explanation: "大白话解释（零门槛易懂）。"
+    analogy: "生活化类比（可选）。"
+    key_details:
+      - "关键技术点 1"
+      - "硬件兼容性 / RTX 3060 / Colab 适配情况"
+    tags: [colab_friendly, rtx3060_friendly]
+    references: ["Sec 3"]
+
+edges:
+  - source: "paper:arxiv-xxxx-xxxxx"
+    target: "method:example-method"
+    relation: covers
+    label: "提出该方法"
+  - source: "method:example-method"
+    target: "bottleneck:activation-outliers"
+    relation: solves
+    label: "说明它如何解决该瓶颈"
+
+benchmarks:
+  - method_id: "method:example-method"
+    method_name: "ExampleMethod"
+    category: "Weight-Only PTQ"
+    base_model: "Qwen3-4B"
+    config: "W4A16 g128"
+    compression_or_bits: "4-bit"
+    metric_delta: "WikiText-2 ΔPPL +0.12"
+    speedup: "2.8×"
+    notes: "记录基座与校准集来源"

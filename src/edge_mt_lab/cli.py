@@ -11,6 +11,7 @@ from edge_mt_lab.hardware import (
     detect_host_hardware,
     estimate_vram_breakdown,
 )
+from edge_mt_lab.kb import build_knowledge_base, default_kb_dir, load_and_compile_kb
 from edge_mt_lab.schemas import OCRPlacement
 
 
@@ -84,6 +85,33 @@ def _cmd_bench(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_kb_validate(args: argparse.Namespace) -> int:
+    kb_dir = Path(args.kb_dir) if args.kb_dir else default_kb_dir()
+    compiled = load_and_compile_kb(kb_dir)
+    s = compiled.stats
+    print("=== Edge-MT-Lab Knowledge Base Validation ===")
+    print(f"KB Root    : {kb_dir}")
+    print(f"Papers     : {s.paper_count}")
+    print(f"Nodes      : {s.node_count} (blind spots: {s.blindspot_count})")
+    print(f"Edges      : {s.edge_count}")
+    print(f"Benchmarks : {s.benchmark_count}")
+    print("Status     : OK")
+    return 0
+
+
+def _cmd_kb_build(args: argparse.Namespace) -> int:
+    kb_dir = Path(args.kb_dir) if args.kb_dir else default_kb_dir()
+    out_dir = Path(args.out_dir) if args.out_dir else None
+    compiled, json_path, html_path = build_knowledge_base(kb_dir, out_dir=out_dir)
+    s = compiled.stats
+    print("=== Edge-MT-Lab Knowledge Base Built ===")
+    print(f"Papers / Nodes / Edges : {s.paper_count} / {s.node_count} / {s.edge_count}")
+    print(f"Benchmarks / Blindspots: {s.benchmark_count} / {s.blindspot_count}")
+    print(f"Graph JSON Written     : {json_path}")
+    print(f"Visual HTML Written    : {html_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="edge-mt-lab",
@@ -109,6 +137,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_bench.add_argument("--dataset", type=str, default=None)
     p_bench.add_argument("--output", type=str, default=None)
     p_bench.set_defaults(func=_cmd_bench)
+
+    p_kb = sub.add_parser(
+        "kb",
+        help="Validate and build the unified visual knowledge graph & knowledge base.",
+    )
+    kb_sub = p_kb.add_subparsers(dest="kb_action", required=True)
+
+    p_kb_val = kb_sub.add_parser("validate", help="Validate YAML ontology, nodes, and edges.")
+    p_kb_val.add_argument("--kb-dir", type=str, default=None)
+    p_kb_val.set_defaults(func=_cmd_kb_validate)
+
+    p_kb_build = kb_sub.add_parser("build", help="Compile JSON graph and offline HTML visualizer.")
+    p_kb_build.add_argument("--kb-dir", type=str, default=None)
+    p_kb_build.add_argument("--out-dir", type=str, default=None)
+    p_kb_build.set_defaults(func=_cmd_kb_build)
 
     return parser
 

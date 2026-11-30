@@ -1,0 +1,94 @@
+# 跨论文复用的核心基础概念与底层瓶颈节点
+# 未来任何新读论文（如 SmoothQuant、AWQ、SpinQuant、KIVI、Minitron 等）均可直接通过标准 id 链接到这些共享节点
+
+nodes:
+  - id: bottleneck:vram-triad
+    title: 显存三大件（权重 · KV Cache · 训练状态）
+    short_label: 显存三大件
+    type: bottleneck
+    domain: fundamentals
+    summary: GPU 显存主要被模型静态权重、推理期随长度线性增长的 KV Cache，以及训练期反向传播激活/梯度/优化器状态三者瓜分。
+    plain_explanation: GPT-175B 仅用 FP16 存储静态权重就需要 350GB（至少 5 张 80GB A100）；推理长上下文时 KV Cache 持续膨胀成为第二显存杀手；而常规 Adam 全参训练因需缓存中间激活、梯度与一二阶动量，显存占用可达纯推理的 10× 以上。
+    analogy: 开饭店占地的三样东西：固定大冰柜（权重）、随点单越积越厚的点菜单（KV Cache）、以及厨师复盘必须保存的全程高清监控录像（反向传播中间激活）。
+    key_details:
+      - 权重显存 ≈ 参数量 × 位宽 / 8（FP16 占 2 字节/参数，INT4 约 0.5 字节/参数）
+      - KV Cache 随 batch × seq_len × num_layers × kv_heads 线性增长
+      - 反向传播训练显存 = 权重 + 梯度 + Adam 动量 + 激活缓存，单卡常需借助 QLoRA / 梯度检查点压缩
+    tags: [blindspot, core, colab_friendly, rtx3060_friendly]
+    blindspot_rank: 1
+    references: ["arXiv:2308.07633 Sec 1 & Sec 3.2"]
+
+  - id: bottleneck:memory-vs-compute-bound
+    title: 推理速度瓶颈：带宽墙 vs 算力墙
+    short_label: 带宽墙 vs 算力墙
+    type: bottleneck
+    domain: fundamentals
+    summary: Prefill 阶段属于计算密集型（Compute-bound），而自回归 Decode 逐字生成属于访存带宽密集型（Memory-bound）。
+    plain_explanation: 每生成一个新 token（小 batch Decode），GPU 都要把整个模型权重从显存搬进片上缓存算一次向量-矩阵乘，算力单元绝大多数时间都在“等数据搬运”。因此把权重从 FP16 压成 INT4 减少 4× 搬运量，哪怕加上反量化步骤也能实现 2–3× 真实解码加速。
+    analogy: 大厨切菜只需 1 秒（算力），但每次切完要跑回仓库搬一吨食材花 10 秒（显存带宽）。在 Decode 阶段磨快菜刀没用，把食材真空减重 4 倍（4-bit 权重量化）才能立刻提速。
+    key_details:
+      - Prefill / 大 Batch 服务：高算术强度 → 卡 GPU 峰值算力 → 需 W-A 量化启用低比特 Tensor Core
+      - Decode / 单用户端侧（如 RTX 3060 240GB/s）：低算术强度 → 卡显存带宽 → 仅权重量化（W4A16）最先见效
+      - 理论分析工具：Section 7.3 提到的 Roofline Model（屋顶线模型）
+    tags: [blindspot, core, colab_friendly, rtx3060_friendly]
+    blindspot_rank: 2
+    references: ["arXiv:2308.07633 Sec 3.2 & Sec 7.3"]
+
+  - id: bottleneck:activation-outliers
+    title: LLM 激活异常值（Activation Outliers）
+    short_label: 激活异常值
+    type: bottleneck
+    domain: fundamentals
+    summary: 在数十亿参数以上的 LLM 中，极少数固定特征通道的激活数值会系统性地比正常值大 10–100 倍，直接导致均匀量化精度崩塌。
+    plain_explanation: 均匀量化必须把刻度尺拉长去包住那个大 100 倍的极端异常值，结果其余 99% 的正常激活值全被压扁到 0 或 1 几个格子里，信息彻底丢失。它不仅是 W-A 量化的头号敌人，也直接启发了 AWQ（按激活找关键权重）、Wanda（权重×激活范数剪枝）、ASVD（激活感知 SVD）和 KIVI（Key 按通道量化）。
+    analogy: 班里 99 人身高 1.7 米，混进 1 个 100 米的奥特曼；如果硬用一把 10 格的均匀尺量全班，99 个人全被挤在第 0 格分不清高矮。
+    key_details:
+      - 关键规律：异常值跨不同 token 高度集中在少数固定特征通道上（通道相关性极强）
+      - 贯穿四大压缩支柱的统一线索：SmoothQuant / LLM.int8() / AWQ / Wanda / KIVI / ASVD 全在利用这一规律
+    tags: [blindspot, core]
+    blindspot_rank: 9
+    references: ["arXiv:2308.07633 Sec 3.2.1, 3.2.2, 4.1, 6"]
+
+  - id: bottleneck:kv-cache-memory-wall
+    title: 长上下文 KV Cache 显存墙
+    short_label: KV Cache 显存墙
+    type: bottleneck
+    domain: fundamentals
+    summary: 当输入序列拉长或并发增大时，缓存历史注意力的 Key/Value 张量迅速超越权重本身成为显存与带宽瓶颈。
+    plain_explanation: 模型权重加载后大小固定，但 KV Cache 随上下文长度线性暴涨；且 Key 和 Value 内部数值分布极不对称（Key 异常值沿特征通道分布，Value 异常值集中在 token 维），粗暴统一量化会导致长文本严重退化。
+    analogy: 两个不同规格的零件盒：Key 盒子竖列尺寸一致必须按列打包，Value 盒子横行尺寸一致必须按行打包，混着压就会压碎。
+    key_details:
+      - 两条正交解法：算法/量化层（KVQuant / KIVI 2-bit KV）× 架构层（GQA / DeepSeek MLA 低秩潜在投影）
+      - Key 量化需特别注意 RoPE 旋转位置编码对通道异常值的混叠效应（Pre-RoPE 量化）
+    tags: [blindspot, core, colab_friendly, rtx3060_friendly]
+    blindspot_rank: 10
+    references: ["arXiv:2308.07633 Sec 3.2.3"]
+
+  - id: bottleneck:calibration-sensitivity
+    title: 校准集敏感度（Calibration Data Shift）
+    short_label: 校准集敏感度
+    type: bottleneck
+    domain: fundamentals
+    summary: 免训练压缩（PTQ 量化与剪枝）对校准数据的领域与质量极度敏感，校准分布偏差会造成下游任务剧烈掉点。
+    plain_explanation: GPTQ、AWQ、Wanda、SliceGPT 等方法虽然不重训，但需要几百条校准样本估计 Hessian 曲率或激活幅值。拿通用英文维基校准出来的模型，用到垂直领域（如特定语种翻译、代码）时可能把领域关键通道误当成冗余压坏。
+    analogy: 给工具箱减重时如果只看“平时修自行车”（通用校准集）来决定留哪些扳手，真去“修精密手表”（专业翻译/医学任务）时关键小螺丝刀早就被扔掉了。
+    key_details:
+      - 对应综述 Remark 4（引自 Williams & Aletras, 2023）
+      - 实验设计必做消融：通用校准集（WikiText/C4）vs 目标领域校准集
+    tags: [blindspot, core, colab_friendly]
+    blindspot_rank: 13
+    references: ["arXiv:2308.07633 Sec 4 Remark 4"]
+
+edges:
+  - source: bottleneck:activation-outliers
+    target: bottleneck:kv-cache-memory-wall
+    relation: inspires
+    label: Key Cache 同样呈现按通道聚集的异常值规律
+  - source: bottleneck:vram-triad
+    target: bottleneck:kv-cache-memory-wall
+    relation: covers
+    label: KV Cache 是显存三大件中随上下文动态膨胀的核心一项
+  - source: bottleneck:vram-triad
+    target: bottleneck:memory-vs-compute-bound
+    relation: tradeoff_with
+    label: 庞大的静态权重搬运直接造成 Decode 阶段的显存带宽墙
