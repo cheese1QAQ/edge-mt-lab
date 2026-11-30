@@ -49,3 +49,4 @@
 | 5 | xCOMET | [arXiv:2310.10482](https://arxiv.org/abs/2310.10482) | `[ ]` 待读 | - |
 | 6 | DeepSeek-OCR | [arXiv:2510.18234](https://arxiv.org/abs/2510.18234) | `[ ]` 待读 | - |
 | 6 | PaddleOCR-VL | [arXiv:2510.14528](https://arxiv.org/abs/2510.14528) | `[ ]` 待读 | - |
+| 7 | AutoSew (GNN + 可微最优传输纸样缝合预测) | [arXiv:2602.22052](https://arxiv.org/abs/2602.22052) | `[x]` 已读 | [07-autosew-2026.md](07-autosew-2026.md) · [统一知识图谱](../knowledge_base/dist/index.html) |

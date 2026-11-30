@@ -37,6 +37,7 @@ DomainId = Literal[
     "low_rank",
     "architecture_ext",
     "future",
+    "cross_domain",
 ]
 
 PaperStatus = Literal["read", "reading", "queued"]

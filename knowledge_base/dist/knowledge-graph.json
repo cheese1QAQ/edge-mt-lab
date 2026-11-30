@@ -175,6 +175,14 @@
         "color_light": "#2563eb",
         "color_dark": "#60a5fa",
         "order": 8
+      },
+      {
+        "id": "cross_domain",
+        "label": "⑨ 跨领域拓展（几何 GNN / 最优传输）",
+        "description": "主线之外的跨领域高价值精读（如 2D 纸样图匹配、可微 Sinkhorn 最优传输与强归纳偏置轻量架构）",
+        "color_light": "#0284c7",
+        "color_dark": "#38bdf8",
+        "order": 9
       }
     ]
   },
@@ -202,6 +210,29 @@
         "激活异常值（Activation Outliers）是贯穿 AWQ、SmoothQuant、Wanda、KIVI、ASVD 等跨范式代表作的统一底层线索。",
         "效率评价绝不能只看理论 FLOPs 和单一 WikiText-2 PPL，必须联合 MFU、实测加速比、Roofline 硬件分析及 Zero-shot/推理/未见指令综合评测。",
         "四大支柱间高度正交，工业与研究最优实践常采用组合拳（结构化剪枝+蒸馏、低秩+量化、架构替换→FP16对齐→统一量化）。"
+      ]
+    },
+    {
+      "id": "arxiv:2602.22052",
+      "module": 7,
+      "short_name": "AutoSew (WACV 2026)",
+      "title": "AutoSew: A Geometric Approach to Stitching Prediction with Graph Neural Networks",
+      "authors": [
+        "Pablo Ríos-Navarro",
+        "Elena Garces",
+        "Jorge Lopez-Moreno"
+      ],
+      "year": 2026,
+      "venue": "WACV 2026",
+      "url": "https://arxiv.org/abs/2602.22052",
+      "note_path": "notes/07-autosew-2026.md",
+      "status": "read",
+      "one_liner": "首个仅依赖 2D 纸样纯几何轮廓（无需语义标签或 3D 信息）并原生支持多边（Multi-Edge）缝合的端到端框架：用 24 维几何拓扑特征 + 5 层 GraphSAGE + 带 Dustbin 的可微 Sinkhorn 最优传输实现 96.2% TF1 与 73.3% 整衣零失误组装（单件推理 7 ms），并发布 18,003 件多边纸样数据集 M-E.GarmentCodeData。",
+      "takeaways": [
+        "将 2D 纸样自动缝合建模为单集合自匹配的部分图匹配问题（Self-Matching Partial Graph Matching），借助 GNN 的置换不变性与尺寸不变性摆脱 Transformer 位置编码与定长 Padding 约束。",
+        "局部形状（18 维）+ 拓扑上下文（4 维原始 → 含 sin/cos 内角展开为 6 维，共 24 维）缺一不可；去掉拓扑特征导致整衣零失误率 GSP 暴跌 42.8 个百分点（73.3% → 30.5%）。",
+        "带可学习 Dustbin 标量 z 的可微 Sinkhorn 层（T=100 迭代）配合对称化与阈值 tau_multi=0.4，统一解决 1-to-1、2-to-1 多边缝合与未缝合边；同时因双随机行和为 1，tau_multi > 0.5 会导致多边召回断崖崩溃。",
+        "局部指标（TF1 仅降 2.5%）容易掩盖端到端成败（去掉 GNN 时 GSP 暴跌 14.7%），与 LLM 压缩中 PPL 稳定却掩盖下游错译的评测教训高度呼应。"
       ]
     }
   ],
@@ -430,6 +461,30 @@
       ],
       "references": [
         "Sec 2.2"
+      ]
+    },
+    {
+      "id": "metric:gsp-vs-edge-f1",
+      "title": "整衣零失误率（GSP）vs 边级 F1（TF1 / MEF1）",
+      "short_label": "GSP vs TF1/MEF1",
+      "type": "metric",
+      "domain": "evaluation",
+      "summary": "Garment Sewn Percentage (GSP) 要求整件服装的全部缝合边 100% 预测无误，比边级 F1 更真实地暴露端到端可用性差距。",
+      "plain_explanation": "一件衣服平均有 37 条缝合线，哪怕边级 F1 高达 93.7%（平均错 2 条边），整件衣服 3D 模拟照样会缝歪散架。Table 2 中去掉 GNN 时 TF1 看似只掉 2.5%，但 GSP 直接暴跌 14.7%，充分说明局部平均分具有欺骗性。",
+      "analogy": "就像机翻评测里只看平均 PPL 似乎只差 0.1，但放到整句/整段实测（xCOMET / 术语全对率）时每段漏译一个专有名词就会让成品直接不可用。",
+      "key_details": [
+        "7 项指标体系：TP / TR / TF1、MEP / MER / MEF1 与 GSP（均在排除 Dustbin 后的硬分配矩阵上统计）",
+        "消融灵敏度对比：w/o GNN 时 TF1 -2.5% vs GSP -14.7%；w/o Panel ID 时 TF1 -8.5% vs GSP -28.0%"
+      ],
+      "tags": [
+        "core"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2602.22052"
+      ],
+      "references": [
+        "Sec 8.1, Table 1 & Table 2"
       ]
     },
     {
@@ -1322,6 +1377,185 @@
       "references": [
         "Sec 7.1–7.6"
       ]
+    },
+    {
+      "id": "bottleneck:unannotated-multi-edge-sewing",
+      "title": "无语义遗留 2D 纸样与多边（Multi-Edge）缝合难题",
+      "short_label": "无语义与多边缝合痛点",
+      "type": "bottleneck",
+      "domain": "cross_domain",
+      "summary": "真实工业 2D 纸样缺乏统一语义标签/剪口且广泛存在一对多（Multi-Edge）缝合，现有强依赖语义或 1-to-1 假设的方法难以落地。",
+      "plain_explanation": "学术界旧数据集把袖子硬劈成前后两半来凑 1-to-1 配对，但真实服装厂都是单片整袖同时缝到前、后衣身两条袖笼边上；且旧版纸样根本没有 'front/back/sleeve' 标签，依赖标签或 3D 点云的旧方法一上真数据就瘫痪。",
+      "analogy": "好比拼一盒没有印图案、也没有背面编号的拼图，而且其中一块大拼图的某一条边还要同时卡住另外两块小拼图。",
+      "key_details": [
+        "Berthouzoz (2013) 明确表示缺少裁片级语义信息时无法求解",
+        "AIpparel 复测显示 SewFormer 在新版 GarmentCodeData 上缝合准确率暴跌至 2.8%",
+        "Transformer 位置编码与定长 Padding 难以自然适配可变裁片数/边数"
+      ],
+      "tags": [
+        "core"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2602.22052"
+      ],
+      "references": [
+        "Sec 1 & Sec 2"
+      ]
+    },
+    {
+      "id": "challenge:autosew-symmetry-and-n-to-1",
+      "title": "同形裁片对称歧义与 N-to-1（N≥3）质量守恒瓶颈",
+      "short_label": "对称歧义 & N-to-1 瓶颈",
+      "type": "challenge",
+      "domain": "cross_domain",
+      "summary": "两只完全相同的袖子/口袋互换缝合在物理上等价却被单真值 Loss 误判为失败；且双随机矩阵行和为 1 限制固定阈值 tau_multi=0.4 难以推广至 3-to-1 及以上多边缝合。",
+      "plain_explanation": "AutoSew 当前还有两大根源难题：一是衣服上有两块一模一样的对称裁片时，左右互换明明能穿却被算错；二是双随机概率总和是 1，分成 2 份各 ~0.47 还能过 0.4 阈值，但若一条长腰头要缝 4 块裙片，每份只有 ~0.25 就会被阈值全砍掉。",
+      "analogy": "",
+      "key_details": [
+        "对称歧义改进方向：置换不变集合匹配 Loss、图同构等价类评测、以及去 Panel ID 标量依赖的异构图注意力",
+        "N-to-1 改进方向：自适应学习 tau_multi、边细分预处理、或改用非均衡最优传输（UOT）/ 弧长加权边缘质量"
+      ],
+      "tags": [],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2602.22052"
+      ],
+      "references": [
+        "Sec 8.2, Sec 8.3 & Sec 9"
+      ]
+    },
+    {
+      "id": "method:autosew-sinkhorn-dustbin",
+      "title": "单集合自匹配 Sinkhorn + Dustbin + 多边阈值解码",
+      "short_label": "自匹配 Sinkhorn & τ_multi",
+      "type": "method",
+      "domain": "cross_domain",
+      "summary": "构建对称 (M+1)×(M+1) 自匹配得分矩阵（单可学习 Dustbin 参数 z），经 T=100 步可微 Sinkhorn、对称化 P'=0.5(P+P^T) 与阈值 tau_multi=0.4 解码单边及多边缝合。",
+      "plain_explanation": "不同于 SuperGlue 匹配两张不同的图，AutoSew 是让同一件衣服的所有边内部两两配对（且禁止自己连自己），最后把软概率矩阵对称化，保留每行最大项并额外保留所有 >= 0.4 的项来解码 2-to-1 多边缝合。",
+      "analogy": "",
+      "key_details": [
+        "得分矩阵：C_ij = <f_i, f_j>，扩展行列统一填充单可学习标量 z",
+        "训练损失：真值配对与 Dustbin 未缝合边上的负对数似然 Loss = -sum log P_bar_ij",
+        "迭代权衡：T=500 (26 ms, TF1 97.1%) vs T=100 (7 ms, TF1 97.0%, MEF1 84.7%)，提速 ~3.7×",
+        "数学机理：双随机矩阵每行和为 1，故 tau_multi > 0.5 必然截断所有多边配对"
+      ],
+      "tags": [
+        "core",
+        "blindspot",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": 19,
+      "source_papers": [
+        "arxiv:2602.22052"
+      ],
+      "references": [
+        "Sec 4, Sec 5, Table 4 & Appendix C"
+      ]
+    },
+    {
+      "id": "method:autosew-graphsage-encoder",
+      "title": "AutoSew 几何特征 + 5 层 GraphSAGE 编码器",
+      "short_label": "24 维几何特征 + GraphSAGE",
+      "type": "method",
+      "domain": "cross_domain",
+      "summary": "提取 22 项原始局部形状与拓扑特征（含 sin/cos 旋转连续内角展开为 24 维），经 L=5 层 512 维 Mean-Pooling GraphSAGE 输出 128 维边嵌入。",
+      "plain_explanation": "把直线、圆弧、二次/三次 Bézier 与拼接 B-spline 统一零填充编码进 18 维局部特征，加上左右内角的 sin/cos、裁片边数和 Panel ID 组成 24 维输入；经过 5 跳均值聚合刚好覆盖平均 10 条边的完整裁片轮廓，既避免 3 层视野太窄，又避开 7 层过平滑。",
+      "analogy": "",
+      "key_details": [
+        "预处理：裁片包围盒左下角平移至原点、边逆时针排序、几何量缩放 1/100、边数 Min-Max 归一化",
+        "GNN 深度消融：L=3 GSP 61.8% → L=5 最佳 GSP 73.3% → L=7 过平滑跌至 71.6%",
+        "特征消融：去 Panel ID GSP 跌至 45.3%；去全部拓扑特征 GSP 暴跌至 30.5%"
+      ],
+      "tags": [
+        "core",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2602.22052"
+      ],
+      "references": [
+        "Sec 3.1, Sec 3.2, Table 1–3 & Appendix A"
+      ]
+    },
+    {
+      "id": "method:me-garmentcodedata",
+      "title": "M-E.GarmentCodeData 多边缝合数据集构建管线",
+      "short_label": "M-E.GarmentCodeData (18k)",
+      "type": "method",
+      "domain": "cross_domain",
+      "summary": "在 GarmentCodeData.v2 基础上通过「袖片/袖口镜像 → 几何兼容合并 → 共线合并/双 Bézier 拼 B-spline 边折叠 → 上身合并」自动生成 18,003 件真实多边缝合纸样。",
+      "plain_explanation": "既然现有大数据集没有工业级多边标注，作者联合服装设计师写了一套自动化几何合并脚本，把原本被劈成两半的袖子、袖口和前后衣身拼回整片，并把原始一对一缝合标签无损迁移成多对一标注。",
+      "analogy": "",
+      "key_details": [
+        "规模：18,003 件多边纸样，按 80% / 10% / 10% 随机切分训练/验证/测试集",
+        "保留曲率连续性：两条相邻 Bézier 曲线拼接控制点与中点升级为 10 参数 B-spline"
+      ],
+      "tags": [],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2602.22052"
+      ],
+      "references": [
+        "Sec 6 & Appendix B"
+      ]
+    },
+    {
+      "id": "paper:arxiv-2602-22052",
+      "title": "AutoSew: A Geometric Approach to Stitching Prediction with GNNs (arXiv:2602.22052)",
+      "short_label": "AutoSew (WACV 2026)",
+      "type": "paper",
+      "domain": "cross_domain",
+      "summary": "WACV 2026 论文，提出纯 2D 几何驱动的 GraphSAGE + 可微 Sinkhorn 最优传输自动缝合框架与 18,003 件多边纸样数据集 M-E.GarmentCodeData。",
+      "plain_explanation": "传统服装厂沉淀了海量没有文字标签、没有对位剪口的 2D 纸样，机器根本不知道哪条边该缝哪条边。AutoSew 只看纸样轮廓几何，把每条边当图节点，用 5 层 GraphSAGE 看清局部和整片结构，再用可微 Sinkhorn 算法做全局配对，7 毫秒就能把整件衣服的缝合线（包括一对多袖子缝合）算出来。",
+      "analogy": "就像给一位看不懂文字标签但空间几何直觉极强的老裁缝一堆空白纸板，他光凭每条边的长短、弧度、左右夹角以及整片轮廓的上下文，就能在脑海里瞬间拼出整件立体衣服。",
+      "key_details": [
+        "作者单位：Universidad Rey Juan Carlos (Madrid) & Adobe Research (France)",
+        "M-E.GarmentCodeData 主结果：TF1 96.2% · MEF1 84.7% · GSP 73.3%（单件前向 7 ms）",
+        "GarmentCodeData.v2 (1-to-1) 结果：F1 97.06% · GSP 80.60%",
+        "⚠️ 开源状态：官方仓库 RenderZone-URJC/AutoSew 自 2026-03-06 推送 Coming soon README 后长期未更新（已鸽约 9 个月），代码与 M-E.GarmentCodeData 均未公开发布",
+        "配套笔记：notes/07-autosew-2026.md"
+      ],
+      "tags": [
+        "core",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2602.22052"
+      ],
+      "references": [
+        "https://arxiv.org/abs/2602.22052",
+        "https://mslab.es/projects/autosew/"
+      ]
+    },
+    {
+      "id": "paradigm:partial-graph-matching-ot",
+      "title": "图神经网络 + 可微最优传输（Partial Graph Matching via OT）",
+      "short_label": "GNN + 可微 OT 部分图匹配",
+      "type": "paradigm",
+      "domain": "cross_domain",
+      "summary": "用归纳式 GNN 编码可变长无序集合的局部与全局拓扑，再借熵正则最优传输（Sinkhorn + Dustbin）端到端求解允许未匹配项的软分配矩阵。",
+      "plain_explanation": "传统匈牙利算法或整数规划不可导，神经网络没法靠梯度端到端训练；引入熵正则后的 Sinkhorn 迭代全流程可微，加一个 Dustbin（垃圾桶）就能让不该缝的领口、下摆自动弃配，整套范式可广泛迁移到任意无序结构对齐问题。",
+      "analogy": "GNN 负责把每条边打磨成包含全身上下文的“简历”，Sinkhorn 负责主持一场全场可微的“相亲配对大会”，而 Dustbin 就是允许“保持单身（不缝合）”的退出通道。",
+      "key_details": [
+        "核心共性：置换不变（Permutation Invariant）+ 尺寸不变（Size Invariant）+ 端到端可微",
+        "跨领域可迁移场景：词/短语/术语对齐、OCR 版面框结构关联、模型合并参数对齐"
+      ],
+      "tags": [
+        "core",
+        "blindspot"
+      ],
+      "blindspot_rank": 18,
+      "source_papers": [
+        "arxiv:2602.22052"
+      ],
+      "references": [
+        "Sec 2, Sec 4 & Appendix C"
+      ]
     }
   ],
   "edges": [
@@ -1389,6 +1623,51 @@
       "label": "Remark 7 呼吁进一步利用 Transformer 层间连接",
       "source_papers": [
         "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:autosew-graphsage-encoder",
+      "target": "method:autosew-sinkhorn-dustbin",
+      "relation": "combines_with",
+      "label": "128 维边嵌入经内积构成自匹配得分矩阵送入 Sinkhorn 端到端联合训练",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "method:autosew-graphsage-encoder",
+      "target": "paradigm:partial-graph-matching-ot",
+      "relation": "sub_category_of",
+      "label": "负责局部与全局几何上下文表示学习",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "method:autosew-sinkhorn-dustbin",
+      "target": "bottleneck:unannotated-multi-edge-sewing",
+      "relation": "solves",
+      "label": "通过 Dustbin 处理未缝合边、通过 tau_multi=0.4 支持多边缝合",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "method:autosew-sinkhorn-dustbin",
+      "target": "paradigm:partial-graph-matching-ot",
+      "relation": "sub_category_of",
+      "label": "负责全局可微部分分配与未缝合边抑制",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "method:autosew-sinkhorn-dustbin",
+      "target": "challenge:autosew-symmetry-and-n-to-1",
+      "relation": "tradeoff_with",
+      "label": "双随机行和为 1 的约束导致固定 tau_multi=0.4 难以直接泛化至 N>=3 多边缝合",
+      "source_papers": [
+        "arxiv:2602.22052"
       ]
     },
     {
@@ -1527,6 +1806,15 @@
       ]
     },
     {
+      "source": "method:me-garmentcodedata",
+      "target": "bottleneck:unannotated-multi-edge-sewing",
+      "relation": "mitigates",
+      "label": "补齐工业界真实 2-to-1 多边缝合数据缺口",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
       "source": "method:minillm-gkd-ted",
       "target": "paradigm:kd-whitebox",
       "relation": "sub_category_of",
@@ -1635,6 +1923,15 @@
       ]
     },
     {
+      "source": "metric:gsp-vs-edge-f1",
+      "target": "metric:ppl-and-benchmarks",
+      "relation": "inspires",
+      "label": "与 LLM 压缩中「单一 PPL 掩盖整句/任务退化」形成跨领域评测方法论共鸣",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
       "source": "paper:arxiv-2308-07633",
       "target": "challenge:six-future-directions",
       "relation": "covers",
@@ -1722,6 +2019,69 @@
       "label": "精读核查与 2024 后新路线衔接",
       "source_papers": [
         "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2602-22052",
+      "target": "challenge:autosew-symmetry-and-n-to-1",
+      "relation": "covers",
+      "label": "揭示同形裁片误判与 N-to-1 泛化两大核心挑战",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2602-22052",
+      "target": "method:autosew-graphsage-encoder",
+      "relation": "covers",
+      "label": "提出 24 维几何拓扑特征与 5 层 GraphSAGE 编码器",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2602-22052",
+      "target": "method:autosew-sinkhorn-dustbin",
+      "relation": "covers",
+      "label": "提出单集合自匹配 Sinkhorn + Dustbin + 阈值多边解码",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2602-22052",
+      "target": "method:me-garmentcodedata",
+      "relation": "covers",
+      "label": "构建并发布 18,003 件多边纸样基准数据集",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2602-22052",
+      "target": "paradigm:partial-graph-matching-ot",
+      "relation": "covers",
+      "label": "将 2D 纸样缝合形式化为 GNN + 可微最优传输部分图匹配",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2602-22052",
+      "target": "metric:gsp-vs-edge-f1",
+      "relation": "evaluates_with",
+      "label": "用 7 项缝合指标（尤其严苛 GSP）全面衡量端到端组装能力",
+      "source_papers": [
+        "arxiv:2602.22052"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2602-22052",
+      "target": "bottleneck:unannotated-multi-edge-sewing",
+      "relation": "solves",
+      "label": "仅用纯 2D 几何轮廓自动预测单边与多边缝合",
+      "source_papers": [
+        "arxiv:2602.22052"
       ]
     },
     {
@@ -2238,28 +2598,89 @@
       "speedup": "1.24×",
       "source_paper": "arxiv:2308.07633",
       "notes": "每 4 元素按 |W|×||X||₂ 留 2"
+    },
+    {
+      "method_id": "method:autosew-sinkhorn-dustbin",
+      "method_name": "AutoSew (Full: GraphSAGE L=5 + Sinkhorn T=100)",
+      "category": "Geometric Graph Matching (Multi-Edge)",
+      "base_model": "M-E.GarmentCodeData (18,003 patterns)",
+      "config": "24-dim geom, L=5×512, D=128, τ_multi=0.4",
+      "compression_or_bits": "~1.1M params / 24-dim input",
+      "metric_delta": "TF1 96.2% / MEF1 84.7% / GSP 73.3%",
+      "speedup": "7 ms/garment",
+      "source_paper": "arxiv:2602.22052",
+      "notes": "主结果：TP 96.1%, TR 96.3%, MEP 80.4%, MER 89.5%"
+    },
+    {
+      "method_id": "method:autosew-sinkhorn-dustbin",
+      "method_name": "AutoSew (1-to-1 Baseline Eval)",
+      "category": "Geometric Graph Matching (1-to-1)",
+      "base_model": "GarmentCodeData.v2 (1-to-1)",
+      "config": "24-dim geom, L=5×512, D=128",
+      "compression_or_bits": "~1.1M params",
+      "metric_delta": "F1 97.06% / GSP 80.60%",
+      "speedup": "7 ms/garment",
+      "source_paper": "arxiv:2602.22052",
+      "notes": "Precision 97.19%, Recall 96.93%（纯一对一简化场景）"
+    },
+    {
+      "method_id": "method:autosew-graphsage-encoder",
+      "method_name": "AutoSew Ablation: w/o GNN (MLP only)",
+      "category": "Pipeline Ablation",
+      "base_model": "M-E.GarmentCodeData",
+      "config": "5-layer MLP + Sinkhorn T=100",
+      "compression_or_bits": "No message passing",
+      "metric_delta": "TF1 93.7% (-2.5%) / MEF1 80.6% / GSP 58.6% (-14.7%)",
+      "speedup": "-",
+      "source_paper": "arxiv:2602.22052",
+      "notes": "Table 2：去掉图消息传递后整衣零失误率 GSP 暴跌近 15 个百分点"
+    },
+    {
+      "method_id": "method:autosew-graphsage-encoder",
+      "method_name": "AutoSew Ablation: w/o Panel ID / w/o Topol.",
+      "category": "Feature Ablation",
+      "base_model": "M-E.GarmentCodeData",
+      "config": "Remove Panel ID u / Remove all 4 Topol. props",
+      "compression_or_bits": "23-dim / 18-dim input",
+      "metric_delta": "GSP 45.3% (-28.0%) / GSP 30.5% (-42.8%)",
+      "speedup": "-",
+      "source_paper": "arxiv:2602.22052",
+      "notes": "Table 1：验证拓扑上下文与 Panel ID 对消解对称边歧义至关重要"
+    },
+    {
+      "method_id": "method:autosew-sinkhorn-dustbin",
+      "method_name": "AutoSew Ablation: Sinkhorn T=500 vs T=100",
+      "category": "OT Solver Speed/Accuracy Trade-off",
+      "base_model": "M-E.GarmentCodeData",
+      "config": "T=500 vs T=100 iterations",
+      "compression_or_bits": "5× fewer Sinkhorn steps",
+      "metric_delta": "TF1 97.1% → 97.0% / MEF1 84.5% → 84.7%",
+      "speedup": "3.7× faster (26 ms → 7 ms)",
+      "source_paper": "arxiv:2602.22052",
+      "notes": "Table 4：T=100 迭代即可兼得精度与毫秒级推理速度"
     }
   ],
   "stats": {
-    "paper_count": 1,
-    "node_count": 43,
-    "edge_count": 70,
-    "benchmark_count": 24,
-    "blindspot_count": 17,
+    "paper_count": 2,
+    "node_count": 51,
+    "edge_count": 84,
+    "benchmark_count": 29,
+    "blindspot_count": 19,
     "nodes_by_type": {
-      "bottleneck": 5,
-      "challenge": 1,
+      "bottleneck": 6,
+      "challenge": 2,
       "insight": 3,
-      "method": 15,
-      "metric": 2,
-      "paper": 1,
-      "paradigm": 14,
+      "method": 18,
+      "metric": 3,
+      "paper": 2,
+      "paradigm": 15,
       "qa": 2
     },
     "nodes_by_domain": {
       "architecture_ext": 4,
+      "cross_domain": 7,
       "distillation": 6,
-      "evaluation": 3,
+      "evaluation": 4,
       "fundamentals": 6,
       "future": 1,
       "low_rank": 2,

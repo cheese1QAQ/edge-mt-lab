@@ -7,8 +7,8 @@
 #    只需复用相同 `id`，构建器会自动合并 key_details / tags / references 并追加本论文到 source_papers！
 # 2. `node.type` 必须属于 ontology.yaml 定义的 8 类：
 #    paper | bottleneck | paradigm | method | metric | insight | challenge | qa
-# 3. `node.domain` 必须属于 ontology.yaml 定义的 8 域：
-#    fundamentals | evaluation | quantization | pruning | distillation | low_rank | architecture_ext | future
+# 3. `node.domain` 必须属于 ontology.yaml 定义的 9 域：
+#    fundamentals | evaluation | quantization | pruning | distillation | low_rank | architecture_ext | future | cross_domain
 # 4. `edge.relation` 必须属于 ontology.yaml 定义的 8 种语义关系：
 #    covers | sub_category_of | solves | mitigates | combines_with | evaluates_with | inspires | tradeoff_with
 
