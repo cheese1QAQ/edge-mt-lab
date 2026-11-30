@@ -1,6 +1,6 @@
 # 论文精读笔记库
 
-本目录用于系统沉淀 [前沿文献精读清单](../docs/reading-list.md) 中的论文笔记与技术拆解。
+本目录用于系统沉淀 [前沿文献精读清单](../docs/reading-list.md) 中的论文笔记与技术拆解，并通过 [跨论文知识图谱](knowledge-graph.md) 持续串联各篇论文的核心结论与演进脉络。
 
 ## 命名规范
 
@@ -21,7 +21,7 @@
 | 模块 | 论文 | 链接 | 状态 | 笔记文件 |
 | :---: | :--- | :--- | :---: | :--- |
 | 0 | A Survey on Model Compression for LLMs | [arXiv:2308.07633](https://arxiv.org/abs/2308.07633) | `[x]` 已读 | [00-llm-compression-survey-2024.md](00-llm-compression-survey-2024.md) · [交互脑图](00-llm-compression-survey-2024-mindmap.html) |
-| 0 | UniComp Unified Compression Eval | [arXiv:2602.09130](https://arxiv.org/abs/2602.09130) | `[ ]` 待读 | - |
+| 0 | UniComp Unified Compression Eval | [arXiv:2602.09130](https://arxiv.org/abs/2602.09130) | `[x]` 已读 | [00-unicomp-2026.md](00-unicomp-2026.md) · [交互脑图](00-unicomp-2026-mindmap.html) |
 | 1 | Qwen3 Technical Report | [arXiv:2505.09388](https://arxiv.org/abs/2505.09388) | `[ ]` 待读 | - |
 | 1 | DeepSeek-V2 (MLA + MoE) | [arXiv:2405.04434](https://arxiv.org/abs/2405.04434) | `[ ]` 待读 | - |
 | 1 | DeepSeek-R1 (RL & Distillation) | [arXiv:2501.12948](https://arxiv.org/abs/2501.12948) | `[ ]` 待读 | - |
@@ -39,6 +39,11 @@
 | 3 | Minitron Pruning & Distillation | [arXiv:2407.14679](https://arxiv.org/abs/2407.14679) | `[ ]` 待读 | - |
 | 3 | SVD-LLM V2 | [arXiv:2503.12340](https://arxiv.org/abs/2503.12340) | `[ ]` 待读 | - |
 | 3 | AdaptiVocab | [arXiv:2503.19693](https://arxiv.org/abs/2503.19693) | `[ ]` 待读 | - |
+| 3 | Extracting Small Translation Specialists (MoE 专家剪枝) | [arXiv:2605.28042](https://arxiv.org/abs/2605.28042) | `[ ]` 待读 | - |
+| 3 | COMPACT (词表 + FFN 联合剪枝) | [arXiv:2509.06836](https://arxiv.org/abs/2509.06836) | `[ ]` 待读 | - |
+| 3 | On the Limitations of Language-targeted Pruning | [arXiv:2408.14398](https://arxiv.org/abs/2408.14398) | `[ ]` 待读 | - |
+| 3 | Vocabulary Pruning by Log-Mass Maximization | [Amazon Science (2026)](https://www.amazon.science/publications/which-tokens-can-a-device-afford-to-score-vocabulary-pruning-by-log-mass-maximization) | `[ ]` 待读 | - |
+| 3 | Vocabulary Trimming (多语言词表裁剪) | [arXiv:2305.15020](https://arxiv.org/abs/2305.15020) | `[ ]` 待读 | - |
 | 4 | MARLIN (Ampere 4-bit Kernel) | [arXiv:2408.11743](https://arxiv.org/abs/2408.11743) | `[ ]` 待读 | - |
 | 4 | SGLang (RadixAttention) | [arXiv:2312.07104](https://arxiv.org/abs/2312.07104) | `[ ]` 待读 | - |
 | 4 | KIVI (2-bit KV Cache) | [arXiv:2402.02750](https://arxiv.org/abs/2402.02750) | `[ ]` 待读 | - |

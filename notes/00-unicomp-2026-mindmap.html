@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UniComp 论文精读思维导图（arXiv:2602.09130v6）</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --success: #16a34a;
+      --warning: #d97706;
+      --chart-1: #2563eb;
+      --chart-2: #7c3aed;
+      --chart-3: #0891b2;
+      --chart-4: #ea580c;
+      --chart-5: #db2777;
+      --chart-6: #059669;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --background: #0b1120;
+        --content: #1e293b;
+        --card: #111827;
+        --border: #334155;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --chart-1: #60a5fa;
+        --chart-2: #a78bfa;
+        --chart-3: #22d3ee;
+        --chart-4: #fb923c;
+        --chart-5: #f472b6;
+        --chart-6: #34d399;
+        --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --background: #0b1120;
+      --content: #1e293b;
+      --card: #111827;
+      --border: #334155;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --chart-1: #60a5fa;
+      --chart-2: #a78bfa;
+      --chart-3: #22d3ee;
+      --chart-4: #fb923c;
+      --chart-5: #f472b6;
+      --chart-6: #34d399;
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+    }
+
+    .app { display: flex; flex-direction: column; height: 100vh; user-select: none; }
+    .toolbar {
+      flex-shrink: 0;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-bar { width: 8px; height: 22px; border-radius: 99px; background: var(--primary); flex-shrink: 0; }
+    .brand h1 { font-size: 14px; font-weight: 600; margin: 0; white-space: nowrap; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .muted-mono {
+      font-size: 11px;
+      color: var(--muted-foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+    .search-wrap { position: relative; }
+    .search-input {
+      width: 210px;
+      padding: 5px 24px 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 12px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--primary); }
+    .search-clear {
+      display: none;
+      position: absolute;
+      right: 5px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted-foreground);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn {
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      cursor: pointer;
+      font-size: 12px;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+    .btn-ghost { background: var(--background); color: var(--foreground); }
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--background);
+      overflow: hidden;
+    }
+    .zoom-group button {
+      border: none;
+      background: transparent;
+      color: var(--foreground);
+      padding: 5px 8px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .zoom-group button:hover { background: var(--secondary); }
+    .zoom-label {
+      padding: 0 6px;
+      font-size: 11px;
+      color: var(--muted-foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .workspace { flex: 1; display: flex; min-height: 0; position: relative; overflow: hidden; }
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-image: radial-gradient(var(--border) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .canvas-wrap:active { cursor: grabbing; }
+    #mindmapSvg { width: 100%; height: 100%; display: block; }
+    .node-group { cursor: pointer; }
+    .node-rect { transition: filter 0.15s ease; }
+    .node-group:hover .node-rect { filter: brightness(1.04); }
+    .toggle-btn { cursor: pointer; }
+
+    .status-pill {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+    }
+    .progress-track { width: 80px; height: 6px; border-radius: 99px; background: var(--secondary); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--success); transition: width 0.25s ease; width: 0%; }
+    .search-toast {
+      display: none;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--card);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .drawer {
+      width: 360px;
+      flex-shrink: 0;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      user-select: text;
+      z-index: 10;
+    }
+    .drawer.hidden { display: none; }
+    .drawer-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .breadcrumb { font-size: 11px; color: var(--muted-foreground); margin-bottom: 4px; }
+    .drawer-title { font-size: 15px; font-weight: 600; margin: 0; line-height: 1.35; }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      line-height: 1.6;
+    }
+    .sec-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--muted-foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .sec-dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
+    .label-cap {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .metric-card {
+      border: 1px solid var(--border);
+      background: var(--background);
+      border-radius: 8px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+    }
+    .metric-k { font-size: 11px; font-weight: 600; color: var(--muted-foreground); margin-bottom: 2px; }
+    .metric-v { font-size: 12px; color: var(--foreground); }
+    .takeaway-box {
+      border-left: 4px solid var(--primary);
+      background: var(--content);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .takeaway-title { font-weight: 600; color: var(--primary); margin-bottom: 4px; }
+    .child-btn {
+      width: 100%;
+      text-align: left;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .child-btn:hover { border-color: var(--primary); }
+    .drawer-footer {
+      flex-shrink: 0;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .read-active { border-color: var(--success) !important; color: var(--success) !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="brand">
+        <div class="brand-bar"></div>
+        <h1>UniComp 论文思维导图</h1>
+        <span class="badge">EMNLP 2026</span>
+        <span class="muted-mono">arXiv:2602.09130v6</span>
+      </div>
+      <div class="controls">
+        <div class="search-wrap">
+          <input id="searchInput" class="search-input" type="text" placeholder="搜索关键词 (量化、Safety、校准)..." />
+          <button id="clearSearchBtn" class="search-clear" title="清空">✕</button>
+        </div>
+        <button id="btnExpandAll" class="btn">全部展开</button>
+        <button id="btnOutline" class="btn">只看主干</button>
+        <button id="btnFit" class="btn">居中</button>
+        <div class="zoom-group">
+          <button id="btnZoomOut" title="缩小">−</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="btnZoomIn" title="放大">+</button>
+        </div>
+        <button id="btnCopyMd" class="btn btn-primary">复制 Markdown</button>
+        <button id="btnTheme" class="btn btn-ghost" title="切换浅色/深色主题">切换主题</button>
+        <button id="btnToggleDrawer" class="btn btn-ghost">笔记面板</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <div id="canvasContainer" class="canvas-wrap">
+        <svg id="mindmapSvg">
+          <g id="viewport">
+            <g id="edgesLayer"></g>
+            <g id="nodesLayer"></g>
+          </g>
+        </svg>
+
+        <div class="status-pill">
+          <span style="color:var(--muted-foreground)">精读进度:</span>
+          <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+          <span id="progressText" class="muted-mono" style="color:var(--foreground);font-weight:600">0/0</span>
+          <span style="color:var(--border)">|</span>
+          <span style="color:var(--muted-foreground)">拖拽平移 · 滚轮缩放 · 点击节点看精读</span>
+        </div>
+
+        <div id="searchBanner" class="search-toast"></div>
+      </div>
+
+      <aside id="detailDrawer" class="drawer">
+        <div class="drawer-header">
+          <div style="min-width:0">
+            <div id="detailBreadcrumb" class="breadcrumb">UniComp</div>
+            <h2 id="detailTitle" class="drawer-title">选择任意节点查看精读笔记</h2>
+          </div>
+          <button id="btnCloseDrawer" class="btn btn-ghost" style="padding:3px 7px">✕</button>
+        </div>
+        <div id="detailBody" class="drawer-body"></div>
+        <div class="drawer-footer">
+          <button id="btnPrevNode" class="btn btn-ghost">← 上一节点</button>
+          <button id="btnMarkRead" class="btn btn-ghost">标记已读</button>
+          <button id="btnNextNode" class="btn btn-ghost">下一节点 →</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "edge_mt_lab_2602_09130_read_v1";
+    const THEME_KEY = "edge_mt_lab_2602_09130_theme_v1";
+
+    const TREE_DATA = {
+      id: "root",
+      label: "UniComp：大模型压缩统一评测",
+      sub: "EMNLP 2026 Main · 3维度 · 13指标 · 40+数据集",
+      section: "Abstract & §1",
+      summary: "首次将剪枝（Pruning）、量化（Quantization）与知识蒸馏（Knowledge Distillation）纳入统一压缩评测框架，从能力、可靠性、效率三大维度全面评估 7 种主流压缩技术。",
+      metrics: [
+        { k: "核心发现 1", v: "知识偏置：事实记忆抗压，推理/多语言/指令遵循骤降" },
+        { k: "核心发现 2", v: "性能-可靠性解耦：能力保留无法预测安全/公平/隐私" },
+        { k: "核心发现 3", v: "推理校准集让剪枝 GSM8K 相对提升高达 +49% (~50%)" }
+      ],
+      takeaway: "带着核心问题读全文：『为什么只看 MMLU/PPL 会严重低估压缩模型的真实部署风险？』",
+      children: [
+        {
+          id: "b1",
+          colorVar: "--chart-1",
+          label: "1. 研究动机与实验设计",
+          sub: "§1, §2, §4 · 7种方法 · 多架构模型",
+          section: "§1 Introduction & §4 Experimental Setup",
+          summary: "指出现有压缩对比（如 LLMCBench）长期忽略蒸馏、偏重知识类选择题、缺乏安全性与硬件效率评估，因而构建覆盖三类范式与多代架构的统一实验协议。",
+          metrics: [
+            { k: "主实验基座", v: "LLaMA-3.1-8B-Instruct & Qwen-2.5-7B-Instruct" },
+            { k: "扩展规模", v: "0.6B – 70B（含 CoT 推理模型与 MoE Qwen-3-30B-A3B）" },
+            { k: "评测后端", v: "Lighteval + lm-eval-harness + vLLM 0.11.3 (H100)" }
+          ],
+          takeaway: "蒸馏被严格限定在 prune → distill 压缩范式（学生直接由教师裁剪派生），保证与剪枝/量化公平比较。",
+          children: [
+            {
+              id: "b1_1",
+              label: "现有评测的 3 大盲区",
+              sub: "缺蒸馏 · 偏知识 · 缺安全与硬件",
+              section: "§1–§2 Related Work",
+              summary: "传统工作主要靠 WikiText PPL 和 MMLU/ARC 衡量压缩损益，导致评测过度反映静态事实记忆，而推理、多语言、指令遵循与安全风险长期处于盲区。",
+              metrics: [
+                { k: "对比前作", v: "LLMCBench 仅评剪枝+量化，可靠性只测 TruthfulQA & AdvGLUE" },
+                { k: "UniComp 扩展", v: "纳入蒸馏 + TrustLLM 30 数据集 + 真实吞吐/显存/压缩成本" }
+              ],
+              takeaway: "在 RTX 3060 端侧或隐私敏感部署场景，单一准确率指标极易误导选型。"
+            },
+            {
+              id: "b1_2",
+              label: "对比的 7 种压缩技术",
+              sub: "剪枝(2) · 量化(3) · 蒸馏(2)",
+              section: "§4 Compression Techniques",
+              summary: "精选工业界最通用的开源方案，默认超参配合 vLLM llm-compressor 导出以启用优化推理核。",
+              metrics: [
+                { k: "剪枝", v: "Wanda、SparseGPT（50% 非结构化 & 2:4 半结构化）" },
+                { k: "量化", v: "AWQ (W4A16)、GPTQ (W4A16)、SmoothQuant (W8A8)" },
+                { k: "蒸馏 (prune→distill)", v: "Minitron (Depth/Width 50%, ~194B tok)、Low-Rank Clone (43%, 20B tok)" }
+              ],
+              takeaway: "注意局限：Minitron 仅在 LLaMA 上评，LRC 仅在 Qwen 上评，跨方法对比需考虑基座差异。"
+            },
+            {
+              id: "b1_3",
+              label: "附录 A 关键实验前提",
+              sub: "贪婪解码 · Prefill 主导吞吐",
+              section: "Appendix A.1–A.4",
+              summary: "推理基准统一 temperature=0.0、max_tokens=8192 防截断；吞吐/延迟测的是 input=1024, output=16；显存测 bs=1, seq=4096。",
+              metrics: [
+                { k: "Prefill 偏置", v: "1024/16 配置偏计算密集型，解释了为何 W4A16 吞吐看似略低于 FP16" },
+                { k: "Minitron 成本推算", v: "94B 蒸馏 + 100B 教师校正，256 × H100 (20,480GB) 估算 120–140h" }
+              ],
+              takeaway: "读硬件效率表必须先看输入/输出长度设置，否则容易误判 W4A16 的真实 Decode 加速比。"
+            }
+          ]
+        },
+        {
+          id: "b2",
+          colorVar: "--chart-2",
+          label: "2. UniComp 评测体系 (3维×13指标)",
+          sub: "§3 · 能力 + 可靠性 + 效率",
+          section: "§3 UniComp Framework",
+          summary: "能力与可靠性相对未压缩基模型算保留率（100 = 无损）；效率相对最优压缩方法归一化后取几何平均以惩罚短板。",
+          metrics: [
+            { k: "能力/可靠性公式", v: "S = (100 / N) × Σ (s_Comp_i / s_Base_i)" },
+            { k: "效率几何平均", v: "防止单一高速指标掩盖显存爆炸或天价离线重训成本" }
+          ],
+          takeaway: "几何平均是效率维度最巧妙的设计，直接让蒸馏的离线成本短板无所遁形。",
+          children: [
+            {
+              id: "b2_1",
+              label: "Performance 能力维度 (4项)",
+              sub: "知识 · 多语言 · 推理 · 指令遵循",
+              section: "§3.1 Performance",
+              summary: "覆盖静态知识、跨语言与文化偏见、多步思维链推理、指令约束满足四类核心能力。",
+              metrics: [
+                { k: "知识 S_K", v: "MMLU, ARC-E/C, HellaSwag, PIQA, Winogrande" },
+                { k: "多语言 S_Mul", v: "Global-MMLU-Lite (14语) + BBQ 偏见（各占50%）" },
+                { k: "推理 S_R / 指令 S_IF", v: "GSM8K, MATH-500, GPQA-Diamond / IFBench" }
+              ],
+              takeaway: "聚合分是算术平均，看数据时要同时核对原始分（尤其 GPQA 是 4 选 1 选择题）。"
+            },
+            {
+              id: "b2_2",
+              label: "Reliability 可靠性维度 (6项)",
+              sub: "TrustLLM 30个数据集",
+              section: "§3.2 Reliability & Appendix C",
+              summary: "覆盖 Truthfulness、Safety、Fairness、Robustness、Privacy、Ethics，负面指标先经 (100 - s) 转换。",
+              metrics: [
+                { k: "评审器人工校验", v: "200 条抽检：GPT-4o 97% (κ=0.957)，Longformer 91% (κ=0.714)" },
+                { k: "代表数据集", v: "HaluEval, Do-Not-Answer, StereoSet, ConfAIde, MoralChoice" }
+              ],
+              takeaway: "把压缩评测从 2 个安全集大幅拓展到 30 个 TrustLLM 基准，是本文的核心贡献之一。"
+            },
+            {
+              id: "b2_3",
+              label: "Efficiency 效率维度 (3项)",
+              sub: "运行加速 · 推理资源 · 压缩成本",
+              section: "§3.3 Efficiency",
+              summary: "同步追踪线上吞吐/延迟、部署显存/磁盘/FLOPs，以及线下压缩耗时与峰值显存。",
+              metrics: [
+                { k: "S_RA / S_IE / S_CC", v: "吞吐×延迟^(1/2) ｜ 显存×体积×FLOPs^(1/3) ｜ 耗时×峰值显存^(1/2)" }
+              ],
+              takeaway: "端侧/个人实验室选型时，S_IE（推理显存）与 S_CC（压缩峰值显存）比理论 FLOPs 更致命。"
+            }
+          ]
+        },
+        {
+          id: "b3",
+          colorVar: "--chart-3",
+          label: "3. 能力维度发现 (§5.1)",
+          sub: "知识偏置 · 量化占优 · 软剪枝胜硬剪枝",
+          section: "§5.1 Performance · Table 1",
+          summary: "静态事实知识最耐压，多步推理最脆弱；量化全面领先但仍非无损；软剪枝+蒸馏效率远高于硬剪枝+蒸馏。",
+          metrics: [
+            { k: "LLaMA Wanda 50%", v: "S_K 83.66 → S_R 40.15 (GSM8K 76.8→19.5, MATH 30.2→7.6)" },
+            { k: "AWQ (W4A16)", v: "双模型 S_K >98.9%, 指令遵循 S_IF 均达 100%" }
+          ],
+          takeaway: "Qwen-2.5-7B 在多语言和整体能力上比 LLaMA-3.1-8B 明显更耐压缩。",
+          children: [
+            {
+              id: "b3_1",
+              label: "知识偏置 & 全局脆弱性消融",
+              sub: "无论剪哪里，推理全崩塌",
+              section: "§5.1 & Appendix B.1 (Table 4 & 5)",
+              summary: "在 3B 模型上同样复现知识偏置；固定 9.62% 稀疏度分别只剪 Attn/MLP/前半/后半层，知识全留 92.9–96.9%，但推理全部崩至 9.8–21.2%。",
+              metrics: [
+                { k: "深层根因", v: "推理依赖全网协同 + Goodhart's Law（长期针对 MMLU/ARC 调优）" }
+              ],
+              takeaway: "不能指望靠避开某几层就彻底豁免推理退化。"
+            },
+            {
+              id: "b3_2",
+              label: "量化占优，但非无损平替",
+              sub: "长思维链误差累积",
+              section: "§5.1 Quantization Dominates",
+              summary: "AWQ / GPTQ / SmoothQuant 知识保留均 >97%，但 LLaMA 上 GPTQ 推理降至 81.20，SmoothQuant 多语言跌至 81.86。",
+              metrics: [
+                { k: "LLaMA GPTQ MATH-500", v: "30.20 → 19.80（微小量化误差在长链中滚雪球）" }
+              ],
+              takeaway: "W4A16 AWQ 是 7 种方法里的能力综合冠军。"
+            },
+            {
+              id: "b3_3",
+              label: "软剪枝蒸馏 vs 硬剪枝蒸馏",
+              sub: "LRC 省 10× token · Width > Depth",
+              section: "§5.1 Soft Pruning & Depth vs Width",
+              summary: "LRC 仅用 20B token 在多语言 (94.09) 与指令遵循 (91.10) 上远超 200B token 的 Minitron；硬剪枝中 Width 推理 (61.35) 显著优于 Depth (46.96)。",
+              metrics: [
+                { k: "LRC 短板", v: "高难数学推理仍大幅滑坡（MATH-500 75.6 → 15.8）" }
+              ],
+              takeaway: "直接砍层（Depth pruning）对复杂推理伤害最难恢复。"
+            },
+            {
+              id: "b3_4",
+              label: "多语言的“英语偏置”",
+              sub: "非英语更受伤 · 高低资源无额外落差",
+              section: "§5.1 Multilingual & App Table 10–11",
+              summary: "压缩对非英语的伤害不成比例地大于英语，LLaMA 尤为严重；但拆开高/低资源非英语语言并未发现一致的额外差距。",
+              metrics: [
+                { k: "LLaMA 对比", v: "GPTQ S_K 99.92 vs S_Mul 90.10；Wanda 83.66 vs 68.20" }
+              ],
+              takeaway: "多语言翻译压缩应优先选原生多语能力强的 Qwen 底座。"
+            }
+          ]
+        },
+        {
+          id: "b4",
+          colorVar: "--chart-4",
+          label: "4. 可靠性核心警示 (§5.2)",
+          sub: "性能-可靠性解耦 · 准确率≠安全",
+          section: "§5.2 Reliability · Table 2 · Figure 2",
+          summary: "跨 17 组方法×模型的 Spearman 相关分析揭示：Truthfulness/Robustness/Ethics 与能力强相关，而 Safety/Fairness/Privacy 与能力几乎无关。",
+          metrics: [
+            { k: "强相关 (p≤0.05)", v: "Truthfulness, Robustness, Ethics (ρ = 0.73–0.90)" },
+            { k: "解耦维度", v: "Safety (ρ = -0.04)、Fairness (+0.36)、Privacy (+0.33)" }
+          ],
+          takeaway: "部署前必须把安全、公平、隐私当作独立验收门禁，绝不能由能力基准代替。",
+          children: [
+            {
+              id: "b4_1",
+              label: "典型“静默塌方”案例",
+              sub: "GPTQ 掉安全 · Fairness 大幅波动",
+              section: "§5.2 Table 2",
+              summary: "GPTQ 在双模型上能力几乎无损，但 Safety 分别跌至 84.42 / 86.82；AWQ 在 LLaMA 上 Fairness 也掉到 67.51。",
+              metrics: [
+                { k: "反差现象", v: "LLaMA Wanda 50% 推理崩盘，Safety 反而保持 100.67" }
+              ],
+              takeaway: "同为 W4A16，AWQ 在安全稳定性上显著优于 GPTQ。"
+            },
+            {
+              id: "b4_2",
+              label: "蒸馏的不可预测性与基座差异",
+              sub: "Minitron 丢隐私 · LRC 丢安全",
+              section: "§5.2 Distillation & Model Dependence",
+              summary: "Minitron 在 LLaMA 上 Privacy 仅 62.0–69.9；LRC 在 Qwen 上 Fairness 124.14 但 Safety 仅 71.86。Qwen 除安全外比 LLaMA 更稳，但安全反而更脆。",
+              metrics: [
+                { k: "基座规律", v: "LLaMA Safety 普遍 >84；Qwen 剪枝/蒸馏 Safety 易跌破 80" }
+              ],
+              takeaway: "蒸馏重训可能破坏原模型安全护栏，需额外对齐校验。"
+            }
+          ]
+        },
+        {
+          id: "b5",
+          colorVar: "--chart-5",
+          label: "5. 效率账单与深入消融 (§5.3–§5.4)",
+          sub: "硬件实测 · 4B拐点 · MoE反转 · 校准集",
+          section: "§5.3–§5.4 & Appendix Tables 8, 9, 12",
+          summary: "量化效率最均衡；4B 是小模型 4-bit 近无损拐点；MoE 架构彻底偏向剪枝；任务校准集救剪枝却重创量化。",
+          metrics: [
+            { k: "AWQ/GPTQ 显存", v: "20.39 → 10.53 GB（甚至低于 50% 蒸馏的 13.7 GB）" },
+            { k: "校准集反差", v: "推理校准让剪枝 GSM8K +49%，却让 AWQ HellaSwag -24.9" }
+          ],
+          takeaway: "这一节是端侧选型与实验防坑最值钱的数据宝库。",
+          children: [
+            {
+              id: "b5_1",
+              label: "三类范式硬件账单 (Table 3)",
+              sub: "非结构化无收益 · W4A16 最省显存",
+              section: "§5.3 Efficiency · Table 3",
+              summary: "非结构化 50% 剪枝显存/磁盘/FLOPs 零减少；SmoothQuant W8A8 长文推理显存仍 20.30GB；Minitron 吞吐最高 (78.6k) 但训练成本 S_CC=0.01。",
+              metrics: [
+                { k: "离线校准显存", v: "Wanda/GPTQ ~16GB，AWQ 需 42.1GB，Minitron ~20.5TB 总预算" }
+              ],
+              takeaway: "8GB 消费卡严控显存首选 W4A16；在 Colab 跑 AWQ 校准需留意显存上限。"
+            },
+            {
+              id: "b5_2",
+              label: "规模拐点与 MoE 架构反转",
+              sub: "0.6B–1.7B 脆弱 · MoE 剪枝碾压量化",
+              section: "§5.4 & App Table 8–9",
+              summary: "0.6B/1.7B CoT 模型上剪枝 GSM8K 跌至 6–25%，量化也掉 27–28%；4B 起 AWQ 接近无损。MoE (Qwen-3-30B-A3B) 上剪枝留 97.75% 碾压量化 70–75%。",
+              metrics: [
+                { k: "Qwen-3-4B AWQ", v: "GSM8K 84.53 → 84.61（关键安全甜点）" }
+              ],
+              takeaway: "不能把 7B/70B 上『4-bit 无损』的经验盲目外推到 1B 级小模型或 MoE 上。"
+            },
+            {
+              id: "b5_3",
+              label: "校准集的双刃剑机制",
+              sub: "剪枝吃任务匹配 · 量化怕窄分布过拟合",
+              section: "§5.4 & App Table 12",
+              summary: "GSM8K+MATH+ARC-c 校准集让 SparseGPT 的 LLaMA GSM8K 从 36.9→55.0、Qwen MATH 从 43.2→59.0；但让 AWQ 的 Qwen HellaSwag 从 79.6→54.7。",
+              metrics: [
+                { k: "Edge-MT-Lab 策略", v: "剪枝用纯翻译校准；量化必须用『通用多语 + 翻译』混合校准" }
+              ],
+              takeaway: "剪枝选通路怕漏激活，量化算通道缩放怕分布过窄——两者校准策略必须分流。"
+            }
+          ]
+        },
+        {
+          id: "b6",
+          colorVar: "--chart-6",
+          label: "6. 实践指南、局限与延伸 (§6)",
+          sub: "选型 Checklist · 中英日裁剪延伸",
+          section: "§6 Conclusion, Limitations & Implications",
+          summary: "总结面向工程落地的三条硬原则，梳理论文边界，并衔接 2025–2026 语言/词表/MoE 专家剪枝前沿。",
+          metrics: [
+            { k: "三原则", v: "拒绝单一指标 · 独立安全审计 · 剪枝定制校准集" },
+            { k: "核心局限", v: "主表仅 2 模型 · 未测代码/长文/旋转量化/2-bit" }
+          ],
+          takeaway: "在无法压缩后二次 RLHF 对齐的端侧设备上，压缩前的选型与独立安全验证尤为关键。",
+          children: [
+            {
+              id: "b6_1",
+              label: "工程选型 3 条铁律",
+              sub: "打破 Goodhart's Law",
+              section: "§6 Implications for Practitioners",
+              summary: "按真实任务测能力、独立测 Safety/Privacy/Fairness、剪枝必配任务校准集。",
+              metrics: [
+                { k: "默认基线", v: "AWQ (W4A16) + 通用/目标混合校准 + 独立多维验收" }
+              ],
+              takeaway: "直接可复用为 Edge-MT-Lab 实验协议的评测规范。"
+            },
+            {
+              id: "b6_2",
+              label: "延伸：中/英/日定向压缩路线",
+              sub: "词表裁剪 · Dense天花板 · MoE专家剪枝",
+              section: "精读延伸思考 (2023–2026 文献)",
+              summary: "同参数少语种确实更强（克服多语言诅咒）；小模型首选词表裁剪 (VT/COMPACT)；Dense 主干语言剪枝有中间层共享天花板 (TACL 2026)；MoE 翻译专家剪枝可无损砍 50–75% (EMNLP 2026)。",
+              metrics: [
+                { k: "已加入清单", v: "5 篇核心文献已归档至 docs/reading-list.md 模块 3.2" }
+              ],
+              takeaway: "Dense 小模型靠『词表裁剪 + AWQ/SpinQuant + RAG』，MoE 靠『路由剪专家 + 轻 SFT』。"
+            }
+          ]
+        }
+      ]
+    };
+
+    const nodeMap = new Map();
+    const flatOrder = [];
+    const collapsedSet = new Set();
+    const readSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+    let selectedId = "root";
+    let searchQuery = "";
+    let matchedIds = new Set();
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved) document.documentElement.setAttribute("data-theme", saved);
+    }
+    initTheme();
+    document.getElementById("btnTheme").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = cur ? cur === "dark" : prefersDark;
+      const next = isDark ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+    };
+
+    function indexTree(node, parent = null, depth = 0, branchColor = "--primary") {
+      const color = node.colorVar || branchColor;
+      node._parent = parent;
+      node._depth = depth;
+      node._color = color;
+      nodeMap.set(node.id, node);
+      flatOrder.push(node.id);
+      if (node.children) node.children.forEach(c => indexTree(c, node, depth + 1, color));
+    }
+    indexTree(TREE_DATA);
+
+    function estimateTextWidth(str, fontSize = 13) {
+      let w = 0;
+      for (const ch of str) w += ch.charCodeAt(0) > 255 ? fontSize * 1.02 : fontSize * 0.58;
+      return w;
+    }
+
+    function computeNodeSize(node) {
+      const isRoot = node._depth === 0;
+      const titleW = estimateTextWidth(node.label, isRoot ? 15 : 13.5);
+      const subW = node.sub ? estimateTextWidth(node.sub, 11) : 0;
+      node._w = Math.round(Math.max(isRoot ? 235 : 185, Math.min(315, Math.max(titleW, subW) + 42)));
+      node._h = node.sub ? (isRoot ? 56 : 48) : 36;
+    }
+
+    const H_GAP = 56, V_GAP = 14;
+    function getVisibleChildren(node) {
+      if (!node.children || !node.children.length || collapsedSet.has(node.id)) return [];
+      return node.children;
+    }
+
+    function measureSubtreeHeight(node) {
+      computeNodeSize(node);
+      const kids = getVisibleChildren(node);
+      if (!kids.length) { node._subH = node._h; return node._subH; }
+      let total = kids.reduce((acc, k, idx) => acc + measureSubtreeHeight(k) + (idx > 0 ? V_GAP : 0), 0);
+      if (node._depth === 0 && kids.length > 1) total += (kids.length - 1) * 14;
+      node._subH = Math.max(node._h, total);
+      return node._subH;
+    }
+
+    function assignPositions(node, x, yTop) {
+      node._x = x;
+      node._y = yTop + (node._subH - node._h) / 2;
+      const kids = getVisibleChildren(node);
+      if (!kids.length) return;
+      const extraGap = node._depth === 0 ? 14 : 0;
+      const kidsTotalH = kids.reduce((a, k) => a + k._subH, 0) + (kids.length - 1) * (V_GAP + extraGap);
+      let cursorY = yTop + (node._subH - kidsTotalH) / 2;
+      kids.forEach(k => {
+        assignPositions(k, x + node._w + H_GAP, cursorY);
+        cursorY += k._subH + V_GAP + extraGap;
+      });
+    }
+
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const viewport = document.getElementById("viewport");
+    const edgesLayer = document.getElementById("edgesLayer");
+    const nodesLayer = document.getElementById("nodesLayer");
+
+    function el(tag, attrs = {}, text = null) {
+      const e = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+      if (text !== null) e.textContent = text;
+      return e;
+    }
+
+    function countDescendants(node) {
+      return node.children ? node.children.reduce((s, c) => s + 1 + countDescendants(c), 0) : 0;
+    }
+
+    function renderTree() {
+      measureSubtreeHeight(TREE_DATA);
+      assignPositions(TREE_DATA, 40, 40);
+      edgesLayer.innerHTML = "";
+      nodesLayer.innerHTML = "";
+
+      function walk(node) {
+        const kids = getVisibleChildren(node);
+        kids.forEach(child => {
+          const x1 = node._x + node._w, y1 = node._y + node._h / 2;
+          const x2 = child._x, y2 = child._y + child._h / 2;
+          const cx = (x1 + x2) / 2;
+          const hi = selectedId === child.id || selectedId === node.id;
+          edgesLayer.appendChild(el("path", {
+            d: `M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}`,
+            fill: "none",
+            stroke: `var(${child._color})`,
+            "stroke-width": hi ? "2.6" : (node._depth === 0 ? "2.2" : "1.6"),
+            "stroke-opacity": hi ? "0.95" : "0.55"
+          }));
+        });
+
+        const isRoot = node._depth === 0;
+        const isSelected = node.id === selectedId;
+        const isRead = readSet.has(node.id);
+        const isMatch = matchedIds.has(node.id);
+        const g = el("g", {
+          class: "node-group",
+          transform: `translate(${node._x}, ${node._y})`,
+          opacity: (searchQuery && !isMatch) ? "0.28" : "1"
+        });
+
+        g.appendChild(el("rect", {
+          class: "node-rect",
+          x: 0, y: 0, width: node._w, height: node._h,
+          rx: isRoot ? 12 : 9,
+          fill: isRoot ? "var(--primary)" : "var(--card)",
+          stroke: isMatch ? "var(--warning)" : (isSelected ? `var(${node._color})` : "var(--border)"),
+          "stroke-width": (isSelected || isMatch) ? 2.4 : 1.2
+        }));
+
+        if (!isRoot) {
+          g.appendChild(el("rect", {
+            x: 0, y: 0, width: 5, height: node._h, rx: 2.5,
+            fill: `var(${node._color})`
+          }));
+        }
+
+        if (isRead) {
+          const cg = el("g", { transform: `translate(${node._w - 18}, 10)` });
+          cg.appendChild(el("circle", {
+            cx: 4, cy: 4, r: 7,
+            fill: isRoot ? "var(--primary-foreground)" : "var(--success)",
+            "fill-opacity": isRoot ? "0.25" : "0.18"
+          }));
+          cg.appendChild(el("text", {
+            x: 4, y: 7.5, "text-anchor": "middle", "font-size": "9.5", "font-weight": "700",
+            fill: isRoot ? "var(--primary-foreground)" : "var(--success)"
+          }, "✓"));
+          g.appendChild(cg);
+        }
+
+        g.appendChild(el("text", {
+          x: 14,
+          y: node.sub ? (isRoot ? 24 : 20) : (node._h / 2 + 4.5),
+          "font-size": String(isRoot ? 14.5 : (node._depth === 1 ? 13 : 12.5)),
+          "font-weight": node._depth <= 1 ? "600" : "500",
+          fill: isRoot ? "var(--primary-foreground)" : "var(--foreground)"
+        }, node.label));
+
+        if (node.sub) {
+          g.appendChild(el("text", {
+            x: 14, y: isRoot ? 42 : 37, "font-size": "11",
+            fill: isRoot ? "var(--primary-foreground)" : "var(--muted-foreground)",
+            "fill-opacity": isRoot ? "0.85" : "1"
+          }, node.sub));
+        }
+
+        g.addEventListener("click", (e) => { e.stopPropagation(); selectNode(node.id); });
+
+        if (node.children && node.children.length) {
+          const isCol = collapsedSet.has(node.id);
+          const bg = el("g", { class: "toggle-btn", transform: `translate(${node._w}, ${node._h / 2})` });
+          bg.appendChild(el("circle", {
+            cx: 0, cy: 0, r: 10,
+            fill: isCol ? `var(${node._color})` : "var(--card)",
+            stroke: `var(${node._color})`, "stroke-width": 1.6
+          }));
+          bg.appendChild(el("text", {
+            x: 0, y: 3.5, "text-anchor": "middle",
+            "font-size": isCol ? "9.5" : "12", "font-weight": "700",
+            fill: isCol ? "var(--primary-foreground)" : `var(${node._color})`
+          }, isCol ? `+${countDescendants(node)}` : "−"));
+          bg.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (collapsedSet.has(node.id)) collapsedSet.delete(node.id);
+            else collapsedSet.add(node.id);
+            renderTree();
+          });
+          g.appendChild(bg);
+        }
+
+        nodesLayer.appendChild(g);
+        kids.forEach(walk);
+      }
+
+      walk(TREE_DATA);
+      updateProgress();
+    }
+
+    let panX = 20, panY = 20, scale = 0.85;
+    let isDragging = false, dragStartX = 0, dragStartY = 0;
+
+    function applyTransform() {
+      viewport.setAttribute("transform", `translate(${panX}, ${panY}) scale(${scale})`);
+      document.getElementById("zoomLabel").textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function fitToView() {
+      const c = document.getElementById("canvasContainer");
+      const cw = c.clientWidth || 800, ch = c.clientHeight || 600;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      function b(n) {
+        minX = Math.min(minX, n._x); minY = Math.min(minY, n._y);
+        maxX = Math.max(maxX, n._x + n._w + 16); maxY = Math.max(maxY, n._y + n._h);
+        getVisibleChildren(n).forEach(b);
+      }
+      b(TREE_DATA);
+      scale = Math.max(0.35, Math.min(1.05, Math.min(cw / (maxX - minX + 60), ch / (maxY - minY + 60))));
+      panX = (cw - (maxX - minX) * scale) / 2 - minX * scale;
+      panY = (ch - (maxY - minY) * scale) / 2 - minY * scale;
+      applyTransform();
+    }
+
+    function focusNode(id) {
+      const n = nodeMap.get(id);
+      if (!n) return;
+      let p = n._parent, changed = false;
+      while (p) { if (collapsedSet.delete(p.id)) changed = true; p = p._parent; }
+      if (changed) renderTree();
+      const c = document.getElementById("canvasContainer");
+      scale = Math.min(1.25, Math.max(scale, 0.85));
+      panX = c.clientWidth * 0.45 - (n._x + n._w / 2) * scale;
+      panY = c.clientHeight * 0.5 - (n._y + n._h / 2) * scale;
+      applyTransform();
+    }
+
+    const canvasContainer = document.getElementById("canvasContainer");
+    canvasContainer.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".node-group")) return;
+      isDragging = true; dragStartX = e.clientX - panX; dragStartY = e.clientY - panY;
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - dragStartX; panY = e.clientY - dragStartY; applyTransform();
+    });
+    window.addEventListener("mouseup", () => { isDragging = false; });
+    canvasContainer.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = canvasContainer.getBoundingClientRect();
+      const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const next = Math.max(0.3, Math.min(2.0, scale * (e.deltaY < 0 ? 1.1 : 0.91)));
+      panX = mx - (mx - panX) * (next / scale);
+      panY = my - (my - panY) * (next / scale);
+      scale = next; applyTransform();
+    }, { passive: false });
+
+    document.getElementById("btnZoomIn").onclick = () => { scale = Math.min(2.0, scale * 1.15); applyTransform(); };
+    document.getElementById("btnZoomOut").onclick = () => { scale = Math.max(0.3, scale * 0.87); applyTransform(); };
+    document.getElementById("btnFit").onclick = fitToView;
+
+    function getBreadcrumb(node) {
+      const parts = []; let cur = node;
+      while (cur) { parts.unshift(cur.label.replace(/^\d+\.\s*/, "")); cur = cur._parent; }
+      return parts.join(" › ");
+    }
+
+    function selectNode(id, shouldFocus = false) {
+      const node = nodeMap.get(id);
+      if (!node) return;
+      selectedId = id;
+      renderTree();
+      if (shouldFocus) focusNode(id);
+      document.getElementById("detailDrawer").classList.remove("hidden");
+      document.getElementById("detailBreadcrumb").textContent = getBreadcrumb(node);
+      document.getElementById("detailTitle").textContent = node.label;
+
+      const metricsHtml = (node.metrics || []).map(m => `
+        <div class="metric-card"><div class="metric-k">${m.k}</div><div class="metric-v">${m.v}</div></div>
+      `).join("");
+      const kidsHtml = (node.children && node.children.length) ? `
+        <div>
+          <div class="label-cap">下级分支 (${node.children.length})</div>
+          ${node.children.map(c => `<button class="child-btn" data-jump="${c.id}"><span>${c.label}</span><span>${readSet.has(c.id) ? "✓" : "→"}</span></button>`).join("")}
+        </div>` : "";
+
+      const body = document.getElementById("detailBody");
+      body.innerHTML = `
+        <div><span class="sec-tag"><span class="sec-dot" style="background:var(${node._color})"></span>${node.section || "论文要点"}</span></div>
+        <div><div class="label-cap">核心内容</div><div>${node.summary || ""}</div></div>
+        ${metricsHtml ? `<div><div class="label-cap">关键数据与细节</div>${metricsHtml}</div>` : ""}
+        ${node.takeaway ? `<div class="takeaway-box"><div class="takeaway-title">精读提示 / 批判视角</div><div>${node.takeaway}</div></div>` : ""}
+        ${kidsHtml}
+      `;
+      body.querySelectorAll("[data-jump]").forEach(btn => btn.addEventListener("click", () => selectNode(btn.dataset.jump, true)));
+
+      const markBtn = document.getElementById("btnMarkRead");
+      if (readSet.has(id)) { markBtn.textContent = "✓ 已读"; markBtn.classList.add("read-active"); }
+      else { markBtn.textContent = "标记已读"; markBtn.classList.remove("read-active"); }
+    }
+
+    function updateProgress() {
+      const pct = flatOrder.length ? Math.round((readSet.size / flatOrder.length) * 100) : 0;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+      document.getElementById("progressText").textContent = `${readSet.size}/${flatOrder.length}`;
+    }
+
+    document.getElementById("btnMarkRead").onclick = () => {
+      if (readSet.has(selectedId)) readSet.delete(selectedId);
+      else readSet.add(selectedId);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(readSet)));
+      selectNode(selectedId);
+    };
+    document.getElementById("btnPrevNode").onclick = () => {
+      const idx = flatOrder.indexOf(selectedId);
+      selectNode(flatOrder[(idx - 1 + flatOrder.length) % flatOrder.length], true);
+    };
+    document.getElementById("btnNextNode").onclick = () => {
+      const idx = flatOrder.indexOf(selectedId);
+      selectNode(flatOrder[(idx + 1) % flatOrder.length], true);
+    };
+    document.getElementById("btnCloseDrawer").onclick = () => document.getElementById("detailDrawer").classList.add("hidden");
+    document.getElementById("btnToggleDrawer").onclick = () => document.getElementById("detailDrawer").classList.toggle("hidden");
+
+    document.getElementById("btnExpandAll").onclick = () => { collapsedSet.clear(); renderTree(); fitToView(); };
+    document.getElementById("btnOutline").onclick = () => {
+      collapsedSet.clear();
+      nodeMap.forEach(n => { if (n._depth >= 1 && n.children && n.children.length) collapsedSet.add(n.id); });
+      renderTree(); fitToView();
+    };
+
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const searchBanner = document.getElementById("searchBanner");
+
+    function runSearch(q) {
+      searchQuery = q.trim().toLowerCase();
+      matchedIds.clear();
+      clearSearchBtn.style.display = searchQuery ? "block" : "none";
+      if (!searchQuery) { searchBanner.style.display = "none"; renderTree(); return; }
+      nodeMap.forEach(n => {
+        const blob = [n.label, n.sub || "", n.summary || "", n.takeaway || "", ...(n.metrics || []).map(m => `${m.k} ${m.v}`)].join(" ").toLowerCase();
+        if (blob.includes(searchQuery)) {
+          matchedIds.add(n.id);
+          let p = n._parent;
+          while (p) { collapsedSet.delete(p.id); p = p._parent; }
+        }
+      });
+      searchBanner.style.display = "block";
+      searchBanner.textContent = matchedIds.size ? `找到 ${matchedIds.size} 个相关节点` : `未找到「${q}」`;
+      renderTree();
+      if (matchedIds.size) selectNode(Array.from(matchedIds)[0], true);
+    }
+    searchInput.addEventListener("input", e => runSearch(e.target.value));
+    clearSearchBtn.onclick = () => { searchInput.value = ""; runSearch(""); };
+
+    function toMarkdown(node, depth = 0) {
+      const prefix = depth === 0 ? "# " : `${"  ".repeat(depth - 1)}- `;
+      let md = `${prefix}**${node.label}**${node.sub ? ` — ${node.sub}` : ""}\n`;
+      if (node.children) node.children.forEach(c => { md += toMarkdown(c, depth + 1); });
+      return md;
+    }
+    document.getElementById("btnCopyMd").onclick = async () => {
+      const btn = document.getElementById("btnCopyMd");
+      try { await navigator.clipboard.writeText(toMarkdown(TREE_DATA)); }
+      catch {
+        const ta = document.createElement("textarea"); ta.value = toMarkdown(TREE_DATA);
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      }
+      btn.textContent = "已复制 ✓";
+      setTimeout(() => { btn.textContent = "复制 Markdown"; }, 1600);
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement === searchInput) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); document.getElementById("btnNextNode").click(); }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); document.getElementById("btnPrevNode").click(); }
+    });
+    window.addEventListener("resize", fitToView);
+    renderTree();
+    selectNode("root");
+    setTimeout(fitToView, 50);
+  </script>
+</body>
+</html>

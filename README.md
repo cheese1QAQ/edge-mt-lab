@@ -24,8 +24,8 @@ edge-mt-lab/
 ├── .github/                  # GitHub Actions CI/Release、Dependabot、Issue & PR 模板
 ├── docs/
 │   ├── research-plan.md      # 硬件物理边界分析、四大研究主线与评测体系
-│   └── reading-list.md       # 77 条 / 85 篇经核验的前沿论文精读清单（含逐层量化/剪枝专题）
-├── notes/                    # 论文精读笔记库与统一笔记模板
+│   └── reading-list.md       # 82 条 / 90 篇经核验的前沿论文精读清单（含逐层量化/剪枝/词表裁剪专题）
+├── notes/                    # 论文精读笔记库、离线脑图与跨论文知识图谱
 ├── experiments/
 │   ├── tracks/               # 4 条研究主线实验目录与记录规范
 │   └── reports/              # 结构化 JSON 评测报告（Pareto 曲线数据源）
@@ -59,7 +59,7 @@ make bench-dry
 ## 导航文档
 
 - [研究总方案与四大实验主线](docs/research-plan.md)
-- [前沿文献精读清单（77 条 / 85 篇核验论文 + 四周路线图）](docs/reading-list.md)
-- [论文笔记索引与模板](notes/README.md)
+- [前沿文献精读清单（82 条 / 90 篇核验论文 + 四周路线图）](docs/reading-list.md)
+- [论文笔记索引与模板](notes/README.md) · [跨论文知识图谱](notes/knowledge-graph.md)
 - [实验目录与报告规范](experiments/README.md)
 - [贡献与可复现规范](CONTRIBUTING.md)

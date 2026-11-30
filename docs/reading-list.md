@@ -25,10 +25,10 @@ flowchart LR
 
 ## 二、建议阅读节奏与优先级说明
 
-面对 **77 条条目（含配套延伸共 85 篇核验文献）**，**切忌从头到尾逐字精读**。建议按优先级标记分三阶段推进：
+面对 **82 条条目（含配套延伸共 90 篇核验文献）**，**切忌从头到尾逐字精读**。建议按优先级标记分三阶段推进：
 
-* 🔴 **核心精读（33 条）**：决定你的技术认知底座与核心实验设计，建议精读方法、实验消融与公式推导（可先挑每个模块里最紧贴当前实验的 2~3 篇切入）。
-* 🟡 **重点泛读（35 条）**：读摘要、引言、核心架构图与主要结果表，建立各方法之间的优劣边界。
+* 🔴 **核心精读（35 条）**：决定你的技术认知底座与核心实验设计，建议精读方法、实验消融与公式推导（可先挑每个模块里最紧贴当前实验的 2~3 篇切入）。
+* 🟡 **重点泛读（38 条）**：读摘要、引言、核心架构图与主要结果表，建立各方法之间的优劣边界。
 * 🟢 **按需深挖（9 条）**：当你确定具体子课题（例如决定动手改词表、写 LUT/CPU 算子或做免数据谱分析）时再回头细读。
 
 > [!TIP]
@@ -40,7 +40,7 @@ flowchart LR
 
 ---
 
-## 三、分模块文献清单（共 77 条 / 85 篇文献）
+## 三、分模块文献清单（共 82 条 / 90 篇文献）
 
 ### 模块 0：全景综述与跨范式统一评测（先建立上帝视角）
 
@@ -155,6 +155,11 @@ Transformer 首尾层与 `attn_v`/`ffn_down` 极度敏感，而中间层高度�
 | 🔴 | [AdaptiVocab: Enhancing LLM Efficiency in Focused Domains through Lightweight Vocabulary Adaptation](https://arxiv.org/abs/2503.19693) | 2025.03 | 针对特定领域/任务轻量裁剪与适配词表并重构 Embedding，大幅降低计算与显存占用 | **翻译场景超高 ROI 切入点**：Qwen 152K 词表中大量无关语种 token 可安全裁剪，在 3B–4B 模型上可立省 300–600 MB 显存 |
 | 🟡 | [VocabTrim: Vocabulary Pruning for Efficient Speculative Decoding in Large Language Models](https://arxiv.org/abs/2506.22694) | 2025.06 | 免训练裁剪草稿模型 LM Head 词表（仅保留高频核心词），主模型全词表校验保证严格无损 | 解决大词表小模型 LM Head 显存带宽瓶颈的优雅方案 |
 | 🟢 | [FR-Spec: Accelerating Large-Vocabulary Language Models via Frequency-Ranked Speculative Sampling](https://arxiv.org/abs/2502.14856) | 2025.02 | 按词频排序压缩大词表（专门针对 Qwen/Llama-3 级 128K–152K 词表）投机采样开销 | 与 VocabTrim 配套，直接对症 Qwen 152K 词表 |
+| 🟡 | [An Efficient Multilingual Language Model Compression through Vocabulary Trimming](https://arxiv.org/abs/2305.15020) | 2023 / EMNLP Findings | 奠基性多语言词表裁剪（VT）方法：按目标语料频率删除无关语种 token 及对应嵌入行，通常保留 ~50% 词表即可近似无损 | 词表瘦身经典基线，适用于把泛多语言模型裁剪为中/英/日专用词表 |
+| 🔴 | [COMPACT: Common-token Optimized Model Pruning Across Channels and Tokens](https://arxiv.org/abs/2509.06836) | 2026 / IJCAI | 剖析 Qwen2.5 各规模词表/FFN 参数占比，提出**词表剪枝 + 常见词加权 FFN 通道剪枝**联合框架，按模型尺寸自适应权衡 | **直击 Qwen 小模型词表税**：指导 0.5B–7B 模型中词表裁剪与 FFN 剪枝的最优协同 |
+| 🟡 | [Which Tokens Can a Device Afford to Score? Vocabulary Pruning by Log-Mass Maximization](https://www.amazon.science/publications/which-tokens-can-a-device-afford-to-score-vocabulary-pruning-by-log-mass-maximization) | 2026 / Amazon Science | 用子模贪心最大化期望对数保留概率质量（等价最小化 Reverse KL）挑选端侧保留词表，避免纯词频法误删少数语种关键 token | 针对 Qwen3 等端侧模型给出理论最优的词表裁剪目标，叠加量化可缩减 3.5× 内存 |
+| 🟡 | [On the Limitations of Language-targeted Pruning: Investigating the Calibration Language Impact in Multilingual LLM Pruning](https://arxiv.org/abs/2408.14398) | 2026 / TACL | 系统揭示 Dense 模型中浅/深层具语言特异性而中间层高度语言无关，说明单靠目标语言校准剪枝 Dense 主干存在能力保留天花板 | **重要排雷论文**：解释为何在 Dense 模型上不能指望靠“剪无关语言”白嫖高主干压缩率 |
+| 🔴 | [Extracting Small Translation Specialists from LLMs by Aggressively Pruning Experts](https://arxiv.org/abs/2605.28042) | 2026 / EMNLP | 基于翻译/目标语言路由统计对 MoE 模型激进剪专家：免重训可剪 50% 专家几乎无损，配合轻量 SFT 可剪 75%（甚至近 90%）专家恢复基线 | **2026 翻译专项剪枝核心突破**：直接验证从大 MoE 提取紧凑中/英/日翻译专精小模型的可行性 |
 
 ---
 
