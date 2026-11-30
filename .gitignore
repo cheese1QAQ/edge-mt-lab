@@ -9,8 +9,8 @@ __pycache__/
 htmlcov/
 .coverage
 coverage.xml
-dist/
-build/
+/dist/
+/build/
 *.egg-info/
 
 # Local model weights, quantized artifacts & large datasets (NEVER commit multi-GB files!)

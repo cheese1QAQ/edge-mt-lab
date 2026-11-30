@@ -1,0 +1,128 @@
+# Edge-MT-Lab 统一知识图谱本体定义（Ontology）
+# 所有 knowledge_base/concepts/*.yaml 与 knowledge_base/papers/*.yaml 必须遵循此本体约束
+
+node_types:
+  - id: paper
+    label: 论文文献
+    description: 已精读并入库的研究论文或综述节点
+    color_light: "#1d4ed8"
+    color_dark: "#60a5fa"
+    icon: "📄"
+  - id: bottleneck
+    label: 系统/硬件瓶颈
+    description: 制约 LLM 显存、带宽、算力或精度的根本痛点
+    color_light: "#dc2626"
+    color_dark: "#f87171"
+    icon: "🧱"
+  - id: paradigm
+    label: 压缩范式/分支
+    description: 方法论大类与技术路线分类（如 QAT、Weight-Only PTQ、结构化剪枝）
+    color_light: "#7c3aed"
+    color_dark: "#a78bfa"
+    icon: "🧭"
+  - id: method
+    label: 代表算法/架构
+    description: 具体算法、模型架构或系统算子（如 AWQ、SmoothQuant、Wanda、MINILLM）
+    color_light: "#0891b2"
+    color_dark: "#22d3ee"
+    icon: "⚙️"
+  - id: metric
+    label: 指标与评测基准
+    description: 衡量模型效率（MFU/延迟）与能力（PPL/Zero-shot/推理）的尺度
+    color_light: "#0d9488"
+    color_dark: "#2dd4bf"
+    icon: "📏"
+  - id: insight
+    label: 核心洞见/Remark
+    description: 跨论文的高价值经验法则、作者 Remark 或批判性精读纠偏
+    color_light: "#d97706"
+    color_dark: "#fbbf24"
+    icon: "💡"
+  - id: challenge
+    label: 开放挑战/未来方向
+    description: 尚未彻底解决的科研难题与潜在发论文切入点
+    color_light: "#db2777"
+    color_dark: "#f472b6"
+    icon: "🔭"
+  - id: qa
+    label: 研究问答沉淀
+    description: 阅读过程中结合自身项目与硬件条件形成的问答思考记录
+    color_light: "#4f46e5"
+    color_dark: "#818cf8"
+    icon: "💬"
+
+relation_types:
+  - id: covers
+    label: 涵盖/归类
+    description: 某篇综述或论文系统覆盖某范式、方法或方向
+  - id: sub_category_of
+    label: 属于分支
+    description: 具体方法或子范式归属于上层技术大类
+  - id: solves
+    label: 解决痛点
+    description: 某技术方案针对性突破某硬件、显存或数值瓶颈
+  - id: mitigates
+    label: 缓解/修复
+    description: 某技术用于补偿另一方法带来的精度损失或工程开销
+  - id: combines_with
+    label: 正交组合
+    description: 两种方法可叠加协同形成更强压缩或提效方案
+  - id: evaluates_with
+    label: 采用评测
+    description: 使用某项效率指标或能力基准衡量该方向效果
+  - id: inspires
+    label: 启发/演化
+    description: 思想脉络上的前后继承、共鸣或延伸演进
+  - id: tradeoff_with
+    label: 权衡/约束
+    description: 两者之间存在根本张力、前提顺序或硬件制约
+
+domains:
+  - id: fundamentals
+    label: ① 硬件瓶颈与底层直觉
+    description: 显存三大件、带宽墙 vs 算力墙、激活异常值与校准集敏感度
+    color_light: "#dc2626"
+    color_dark: "#f87171"
+    order: 1
+  - id: evaluation
+    label: ② 评测指标与基准
+    description: FLOPs / MFU / Latency / Speedup 及 PPL / Zero-shot / 推理评测体系
+    color_light: "#0d9488"
+    color_dark: "#2dd4bf"
+    order: 2
+  - id: quantization
+    label: ③ 量化（Quantization）
+    description: QAT、Weight-Only PTQ、Weight-Activation PTQ 与 KV Cache 量化
+    color_light: "#0891b2"
+    color_dark: "#22d3ee"
+    order: 3
+  - id: pruning
+    label: ④ 剪枝（Pruning）
+    description: 非结构化剪枝、结构化剪枝、2:4 半结构化稀疏与动态剪枝
+    color_light: "#ea580c"
+    color_dark: "#fb923c"
+    order: 4
+  - id: distillation
+    label: ⑤ 知识蒸馏（KD）
+    description: 黑盒涌现能力蒸馏（CoT/ICL/IF）与白盒分布/隐层蒸馏（MINILLM/GKD/TED）
+    color_light: "#db2777"
+    color_dark: "#f472b6"
+    order: 5
+  - id: low_rank
+    label: ⑥ 低秩分解（Low-Rank）
+    description: 矩阵低秩近似 W ≈ UV、激活感知 SVD 与层级选择性降秩
+    color_light: "#059669"
+    color_dark: "#34d399"
+    order: 6
+  - id: architecture_ext
+    label: ⑦ 广义轻量化与前沿延伸
+    description: Token 压缩、高效模块替换（MLA/MoE/DeepEncoder）与低开销训练（EGGROLL）
+    color_light: "#7c3aed"
+    color_dark: "#a78bfa"
+    order: 7
+  - id: future
+    label: ⑧ 开放挑战与研究方向
+    description: Roofline 屋顶线、压缩态 Scaling Law、AutoML 与可解释性
+    color_light: "#2563eb"
+    color_dark: "#60a5fa"
+    order: 8

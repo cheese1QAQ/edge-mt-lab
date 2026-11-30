@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edge-MT-Lab 可视化研究知识图谱与知识库</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      --lane-bg: rgba(241, 245, 249, 0.72);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0b1120;
+        --surface: #1e293b;
+        --card: #111827;
+        --border: #334155;
+        --border-strong: #475569;
+        --fg: #f1f5f9;
+        --muted: #94a3b8;
+        --subtle: #64748b;
+        --primary: #3b82f6;
+        --primary-fg: #ffffff;
+        --primary-soft: rgba(59, 130, 246, 0.16);
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --danger: #f87171;
+        --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+        --lane-bg: rgba(30, 41, 59, 0.45);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --card: #111827;
+      --border: #334155;
+      --border-strong: #475569;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --subtle: #64748b;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #f87171;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      --lane-bg: rgba(30, 41, 59, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      flex-shrink: 0;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: var(--primary-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      width: 220px;
+      padding: 6px 10px 6px 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--primary); }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      font-size: 12px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .select-box {
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 12px;
+      outline: none;
+      max-width: 210px;
+    }
+
+    .btn {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--primary); }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    /* Navigation & Filter Bar */
+    .subbar {
+      flex-shrink: 0;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .nav-tab:hover { background: var(--surface); color: var(--fg); }
+
+    .nav-tab.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip:hover { border-color: var(--primary); color: var(--fg); }
+
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    /* Main Split */
+    .main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .view-panel {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Graph View */
+    #view-graph {
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .graph-toolbar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .tool-btn {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--fg);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover { background: var(--surface); }
+    .tool-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .tool-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    .graph-legend {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 10;
+      max-width: calc(100% - 24px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    #graph-svg {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      user-select: none;
+      display: block;
+    }
+
+    #graph-svg:active { cursor: grabbing; }
+
+    .kg-edge {
+      fill: none;
+      transition: opacity 0.16s ease, stroke-width 0.16s ease;
+    }
+
+    .kg-node {
+      cursor: pointer;
+      transition: opacity 0.16s ease;
+    }
+
+    .kg-node:hover .kg-node-box { filter: brightness(1.04); }
+
+    .dimmed { opacity: 0.16; }
+
+    /* Catalog View */
+    .page-pad {
+      padding: 18px 20px 32px;
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    .domain-section {
+      margin-bottom: 24px;
+    }
+
+    .domain-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .domain-heading h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 12px;
+    }
+
+    .kb-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .kb-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .kb-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-soft);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+
+    .kb-card h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .kb-card p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .card-foot {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+
+    /* Papers & Benchmarks View */
+    .paper-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .paper-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .paper-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .paper-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .takeaway-list {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 700;
+      color: var(--fg);
+      position: sticky;
+      top: 0;
+    }
+
+    td.wrap-cell { white-space: normal; min-width: 180px; }
+
+    tr:hover td { background: var(--surface); }
+
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .notice-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.55;
+    }
+
+    /* Checklist View */
+    .progress-bar-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      transition: width 0.2s ease;
+    }
+
+    .study-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .study-row:hover { border-color: var(--primary); }
+
+    .study-row input[type="checkbox"] {
+      margin-top: 3px;
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Right Inspector Drawer */
+    .drawer {
+      width: 400px;
+      max-width: 44vw;
+      flex-shrink: 0;
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .drawer-head {
+      flex-shrink: 0;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .info-block {
+      padding: 11px 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 11px;
+    }
+
+    .info-block-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--fg);
+    }
+
+    .info-block p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--fg);
+    }
+
+    .info-block.muted p { color: var(--muted); }
+
+    .detail-ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .rel-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 14px 0 7px;
+    }
+
+    .rel-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rel-btn:hover { border-color: var(--primary); }
+
+    .rel-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .rel-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .rel-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 580px;
+      max-width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-card pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+
+    @media (max-width: 900px) {
+      .main { flex-direction: column; }
+      .drawer {
+        width: 100%;
+        max-width: 100%;
+        height: 44vh;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">KG</div>
+        <div>
+          <h1 id="kb-title">Edge-MT-Lab 可视化研究知识图谱与知识库</h1>
+          <div id="kb-stats-line" class="brand-sub">加载知识库统计中…</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="global-search" class="search-input" type="search" placeholder="搜索算法、瓶颈、术语、问答…" />
+        </div>
+
+        <select id="paper-filter" class="select-box" title="按论文筛选">
+          <option value="all">📄 全部论文</option>
+        </select>
+
+        <button id="btn-add-guide" class="btn">＋ 新增论文指南</button>
+        <button id="btn-theme" class="btn" title="切换浅色/深色主题">🌓 主题</button>
+      </div>
+    </header>
+
+    <!-- View Tabs & Filters -->
+    <div class="subbar">
+      <div class="nav-tabs" id="nav-tabs">
+        <button class="nav-tab active" data-view="graph">🕸️ 知识图谱</button>
+        <button class="nav-tab" data-view="catalog">📚 知识库卡片</button>
+        <button class="nav-tab" data-view="papers">📊 论文与实验矩阵</button>
+        <button class="nav-tab" data-view="study">⚡ 盲点扫盲路径</button>
+      </div>
+
+      <div class="filter-chips" id="type-chips"></div>
+    </div>
+
+    <!-- Main Split Workspace -->
+    <div class="main">
+      <div class="stage">
+
+        <!-- View 1: Knowledge Graph -->
+        <section id="view-graph" class="view-panel">
+          <div class="graph-toolbar">
+            <button id="layout-clustered" class="tool-btn active">分域鸟瞰</button>
+            <button id="layout-force" class="tool-btn">力导向网络</button>
+            <span class="tool-sep"></span>
+            <button id="tag-all" class="tool-btn active" data-tag="all">全部</button>
+            <button id="tag-blindspot" class="tool-btn" data-tag="blindspot">⚡ 盲点</button>
+            <button id="tag-colab" class="tool-btn" data-tag="colab_friendly">💻 Colab</button>
+            <button id="tag-3060" class="tool-btn" data-tag="rtx3060_friendly">🎮 3060</button>
+            <button id="tag-tf" class="tool-btn" data-tag="tuning_free">免重训</button>
+            <span class="tool-sep"></span>
+            <button id="btn-zoom-in" class="tool-btn" style="font-family: monospace;">+</button>
+            <button id="btn-zoom-out" class="tool-btn" style="font-family: monospace;">−</button>
+            <button id="btn-fit" class="tool-btn">自适应居中</button>
+          </div>
+
+          <div id="graph-legend" class="graph-legend"></div>
+
+          <svg id="graph-svg">
+            <defs>
+              <marker id="arrow-normal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)" />
+              </marker>
+              <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)" />
+              </marker>
+            </defs>
+            <g id="graph-viewport">
+              <g id="lanes-layer"></g>
+              <g id="edges-layer"></g>
+              <g id="edge-labels-layer"></g>
+              <g id="nodes-layer"></g>
+            </g>
+          </svg>
+        </section>
+
+        <!-- View 2: Knowledge Catalog -->
+        <section id="view-catalog" class="view-panel hidden">
+          <div id="catalog-container" class="page-pad"></div>
+        </section>
+
+        <!-- View 3: Papers & Benchmarks Matrix -->
+        <section id="view-papers" class="view-panel hidden">
+          <div id="papers-container" class="page-pad"></div>
+        </section>
+
+        <!-- View 4: Blind-Spot Study Checklist -->
+        <section id="view-study" class="view-panel hidden">
+          <div id="study-container" class="page-pad"></div>
+        </section>
+
+      </div>
+
+      <!-- Right Knowledge Inspector Drawer -->
+      <aside class="drawer">
+        <div class="drawer-head">
+          <span>节点知识卡片</span>
+          <button id="btn-focus-graph" class="btn" style="padding: 3px 8px;">在图谱中居中</button>
+        </div>
+        <div id="inspector-body" class="drawer-body"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Add Paper Guide Modal -->
+  <div id="modal-guide" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:16px;">如何把后续精读的新论文并入同一个知识库？</h2>
+        <button id="btn-close-modal" class="btn">关闭</button>
+      </div>
+      <p style="font-size:13px; color:var(--muted); line-height:1.6;">
+        本知识库采用<strong>「YAML 结构化知识源 + Python 自动校验编译」</strong>架构。以后你每精读一篇新论文，无需改动任何 HTML/JS 代码，只需 3 步即可自动并入此图谱：
+      </p>
+      <ol style="font-size:13px; line-height:1.7; padding-left:20px;">
+        <li><strong>复制模板新增论文 YAML</strong>：把 <code>knowledge_base/papers/_template.yaml</code> 复制为 <code>knowledge_base/papers/&lt;模块&gt;-&lt;简称&gt;-&lt;年份&gt;.yaml</code>（例如 <code>02-smoothquant-2023.yaml</code>）。</li>
+        <li><strong>复用已有节点 ID 自动跨论文关联</strong>：如果新论文深入讲了已有概念（如 <code>bottleneck:activation-outliers</code> 或 <code>method:smoothquant</code>），直接复用同一 <code>id</code>，编译器会自动去重合并要点并把新论文追加进 <code>source_papers</code>！</li>
+        <li><strong>一键校验并重编译离线知识库</strong>：</li>
+      </ol>
+      <pre>make kb          # 校验全部 YAML、合并图谱并刷新 knowledge_base/dist/index.html
+make check       # 运行完整 pytest（含知识库引用完整性测试）与静态检查</pre>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:0;">
+        提示：详细字段规范见仓库根目录下的 <code>knowledge_base/README.md</code> 与 <code>knowledge_base/ontology.yaml</code>。
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const KB = /*__KB_DATA_PLACEHOLDER__*/;
+    const MASTERED_KEY = "edge_mt_lab_kb_mastered_v1";
+    const THEME_KEY = "edge_mt_lab_kb_theme_v1";
+
+    // =========================================================================
+    // Indexing & Helpers
+    // =========================================================================
+    const typeMap = new Map(KB.ontology.node_types.map(t => [t.id, t]));
+    const relMap = new Map(KB.ontology.relation_types.map(r => [r.id, r]));
+    const domainMap = new Map(KB.ontology.domains.map(d => [d.id, d]));
+    const paperMap = new Map(KB.papers.map(p => [p.id, p]));
+    const nodeMap = new Map(KB.nodes.map(n => [n.id, n]));
+
+    const outEdgesMap = new Map();
+    const inEdgesMap = new Map();
+    const neighborSetMap = new Map();
+    KB.nodes.forEach(n => {
+      outEdgesMap.set(n.id, []);
+      inEdgesMap.set(n.id, []);
+      neighborSetMap.set(n.id, new Set([n.id]));
+    });
+    KB.edges.forEach(e => {
+      if (outEdgesMap.has(e.source)) outEdgesMap.get(e.source).push(e);
+      if (inEdgesMap.has(e.target)) inEdgesMap.get(e.target).push(e);
+      if (neighborSetMap.has(e.source)) neighborSetMap.get(e.source).add(e.target);
+      if (neighborSetMap.has(e.target)) neighborSetMap.get(e.target).add(e.source);
+    });
+
+    const benchByMethod = new Map();
+    KB.benchmarks.forEach(b => {
+      if (!benchByMethod.has(b.method_id)) benchByMethod.set(b.method_id, []);
+      benchByMethod.get(b.method_id).push(b);
+    });
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function isDark() {
+      const attr = document.documentElement.getAttribute("data-theme");
+      if (attr === "dark") return true;
+      if (attr === "light") return false;
+      return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    }
+
+    function typeColor(typeId) {
+      const spec = typeMap.get(typeId);
+      if (!spec) return "var(--primary)";
+      return isDark() ? spec.color_dark : spec.color_light;
+    }
+
+    function domainColor(domainId) {
+      const spec = domainMap.get(domainId);
+      if (!spec) return "var(--primary)";
+      return isDark() ? spec.color_dark : spec.color_light;
+    }
+
+    function truncate(text, maxLen) {
+      if (!text) return "";
+      return text.length > maxLen ? text.slice(0, maxLen - 1) + "…" : text;
+    }
+
+    // =========================================================================
+    // Application State
+    // =========================================================================
+    const state = {
+      view: "graph", // graph | catalog | papers | study
+      layout: "clustered", // clustered | force
+      search: "",
+      paperFilter: "all",
+      typeFilter: "all",
+      tagFilter: "all",
+      benchCategory: "all",
+      selectedId: KB.nodes.find(n => n.type === "paper")?.id || KB.nodes[0]?.id || null,
+      hoveredId: null,
+      mastered: new Set(),
+      transform: { x: 36, y: 54, scale: 0.85 }
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(MASTERED_KEY) || "[]");
+      if (Array.isArray(saved)) saved.forEach(id => state.mastered.add(id));
+    } catch (_) {}
+
+    function saveMastered() {
+      try { localStorage.setItem(MASTERED_KEY, JSON.stringify(Array.from(state.mastered))); } catch (_) {}
+    }
+
+    function initTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      } catch (_) {}
+    }
+
+    function nodeMatchesFilters(node) {
+      if (state.typeFilter !== "all" && node.type !== state.typeFilter) return false;
+      if (state.tagFilter !== "all" && !(node.tags || []).includes(state.tagFilter)) return false;
+      if (state.paperFilter !== "all") {
+        const inPaper = (node.source_papers || []).includes(state.paperFilter);
+        if (!inPaper) return false;
+      }
+      if (state.search.trim()) {
+        const q = state.search.trim().toLowerCase();
+        const hay = [
+          node.id,
+          node.title,
+          node.short_label,
+          node.summary,
+          node.plain_explanation,
+          node.analogy,
+          ...(node.key_details || []),
+          ...(node.tags || []),
+          ...(node.source_papers || [])
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // Graph Layout Engine (Clustered Swimlanes + Force-Directed)
+    // =========================================================================
+    const NODE_W = 196;
+    const NODE_H = 52;
+    const positions = new Map();
+    let laneRects = [];
+    let forceAnimId = null;
+
+    function computeClusteredLayout() {
+      const domains = [...KB.ontology.domains].sort((a, b) => a.order - b.order);
+      const colW = NODE_W + 44;
+      const colGap = 28;
+      const rowGap = 16;
+      const topPad = 56;
+      laneRects = [];
+
+      let colIdx = 0;
+      domains.forEach(dom => {
+        const domNodes = KB.nodes.filter(n => n.domain === dom.id);
+        if (domNodes.length === 0) return;
+        const laneX = colIdx * (colW + colGap);
+        const laneH = Math.max(240, topPad + domNodes.length * (NODE_H + rowGap) + 20);
+        laneRects.push({
+          domain: dom,
+          x: laneX,
+          y: 0,
+          w: colW,
+          h: laneH
+        });
+        domNodes.forEach((n, idx) => {
+          positions.set(n.id, {
+            x: laneX + (colW - NODE_W) / 2,
+            y: topPad + idx * (NODE_H + rowGap),
+            vx: 0,
+            vy: 0
+          });
+        });
+        colIdx += 1;
+      });
+    }
+
+    function initForceLayout() {
+      const domains = [...KB.ontology.domains].sort((a, b) => a.order - b.order);
+      const radius = 380;
+      const domainCenters = new Map();
+      domains.forEach((dom, i) => {
+        const angle = (2 * Math.PI * i) / domains.length - Math.PI / 2;
+        domainCenters.set(dom.id, {
+          cx: Math.cos(angle) * radius,
+          cy: Math.sin(angle) * radius * 0.78
+        });
+      });
+
+      KB.nodes.forEach((n, idx) => {
+        const c = domainCenters.get(n.domain) || { cx: 0, cy: 0 };
+        const jitterAngle = (idx * 2.39996) % (2 * Math.PI);
+        const jitterR = 45 + (idx % 5) * 28;
+        positions.set(n.id, {
+          x: c.cx + Math.cos(jitterAngle) * jitterR,
+          y: c.cy + Math.sin(jitterAngle) * jitterR,
+          vx: 0,
+          vy: 0
+        });
+      });
+
+      // Deterministic synchronous warm-up (140 iterations) so initial view is immediately tidy
+      const nodes = KB.nodes;
+      for (let step = 0; step < 140; step++) {
+        const alpha = 0.25 * (1 - step / 150);
+        for (let i = 0; i < nodes.length; i++) {
+          const p1 = positions.get(nodes[i].id);
+          const c = domainCenters.get(nodes[i].domain) || { cx: 0, cy: 0 };
+          // Soft domain cluster pull
+          p1.vx += (c.cx - p1.x) * 0.018 * alpha;
+          p1.vy += (c.cy - p1.y) * 0.018 * alpha;
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const p2 = positions.get(nodes[j].id);
+            let dx = p1.x - p2.x;
+            let dy = p1.y - p2.y;
+            let distSq = dx * dx + dy * dy + 1;
+            const minSep = 215;
+            if (distSq < minSep * minSep) {
+              const dist = Math.sqrt(distSq);
+              const force = ((minSep - dist) / dist) * 0.55;
+              const fx = dx * force;
+              const fy = dy * force;
+              p1.vx += fx; p1.vy += fy;
+              p2.vx -= fx; p2.vy -= fy;
+            }
+          }
+        }
+        // Spring forces on edges
+        KB.edges.forEach(e => {
+          const p1 = positions.get(e.source);
+          const p2 = positions.get(e.target);
+          if (!p1 || !p2) return;
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+          const targetDist = 230;
+          const k = ((dist - targetDist) / dist) * 0.03 * alpha;
+          p1.vx += dx * k; p1.vy += dy * k;
+          p2.vx -= dx * k; p2.vy -= dy * k;
+        });
+
+        nodes.forEach(n => {
+          const p = positions.get(n.id);
+          p.vx *= 0.72;
+          p.vy *= 0.72;
+          p.x += p.vx;
+          p.y += p.vy;
+        });
+      }
+      laneRects = [];
+    }
+
+    // =========================================================================
+    // SVG Rendering
+    // =========================================================================
+    const svg = document.getElementById("graph-svg");
+    const viewportG = document.getElementById("graph-viewport");
+    const lanesLayer = document.getElementById("lanes-layer");
+    const edgesLayer = document.getElementById("edges-layer");
+    const edgeLabelsLayer = document.getElementById("edge-labels-layer");
+    const nodesLayer = document.getElementById("nodes-layer");
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function applyTransform() {
+      viewportG.setAttribute(
+        "transform",
+        `translate(${state.transform.x}, ${state.transform.y}) scale(${state.transform.scale})`
+      );
+    }
+
+    let draggingNodeId = null;
+    let dragOffset = { x: 0, y: 0 };
+
+    function renderGraph() {
+      lanesLayer.innerHTML = "";
+      edgesLayer.innerHTML = "";
+      edgeLabelsLayer.innerHTML = "";
+      nodesLayer.innerHTML = "";
+
+      const activeFocusId = state.hoveredId || state.selectedId;
+      const focusNeighbors = activeFocusId ? neighborSetMap.get(activeFocusId) : null;
+      const matchedIds = new Set(KB.nodes.filter(nodeMatchesFilters).map(n => n.id));
+      const hasExplicitFilter =
+        state.typeFilter !== "all" ||
+        state.tagFilter !== "all" ||
+        state.paperFilter !== "all" ||
+        state.search.trim().length > 0;
+
+      // 1. Domain Swimlanes (Clustered mode only)
+      if (state.layout === "clustered") {
+        laneRects.forEach(lane => {
+          const col = domainColor(lane.domain.id);
+          const g = svgEl("g");
+          g.appendChild(svgEl("rect", {
+            x: lane.x,
+            y: lane.y,
+            width: lane.w,
+            height: lane.h,
+            rx: 12,
+            fill: "var(--lane-bg)",
+            stroke: "var(--border)",
+            "stroke-width": "1"
+          }));
+          g.appendChild(svgEl("rect", {
+            x: lane.x,
+            y: lane.y,
+            width: lane.w,
+            height: 4,
+            rx: 2,
+            fill: col
+          }));
+          const txt = svgEl("text", {
+            x: lane.x + 14,
+            y: lane.y + 30,
+            fill: "var(--fg)",
+            "font-size": "13",
+            "font-weight": "700"
+          });
+          txt.textContent = lane.domain.label;
+          g.appendChild(txt);
+          lanesLayer.appendChild(g);
+        });
+      }
+
+      // 2. Semantic Edges
+      KB.edges.forEach(e => {
+        const p1 = positions.get(e.source);
+        const p2 = positions.get(e.target);
+        if (!p1 || !p2) return;
+
+        const isConnectedToFocus = activeFocusId && (e.source === activeFocusId || e.target === activeFocusId);
+        const bothMatch = matchedIds.has(e.source) && matchedIds.has(e.target);
+        const dimmed = isConnectedToFocus ? false : (activeFocusId ? true : !bothMatch);
+
+        const x1 = p1.x + NODE_W / 2;
+        const y1 = p1.y + NODE_H / 2;
+        const x2 = p2.x + NODE_W / 2;
+        const y2 = p2.y + NODE_H / 2;
+
+        // Edge anchor on box perimeter for cleaner arrows
+        let sx = x1, sy = y1, tx = x2, ty = y2;
+        if (Math.abs(x2 - x1) > Math.abs(y2 - y1)) {
+          sx = x2 >= x1 ? p1.x + NODE_W : p1.x;
+          tx = x2 >= x1 ? p2.x : p2.x + NODE_W;
+        } else {
+          sy = y2 >= y1 ? p1.y + NODE_H : p1.y;
+          ty = y2 >= y1 ? p2.y : p2.y + NODE_H;
+        }
+
+        const mx = (sx + tx) / 2;
+        const my = (sy + ty) / 2;
+        const bend = Math.abs(sx - tx) < 30 ? 48 : 0;
+        const d = bend
+          ? `M ${sx} ${sy} Q ${mx + bend} ${my}, ${tx} ${ty}`
+          : `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ty}, ${tx} ${ty}`;
+
+        edgesLayer.appendChild(svgEl("path", {
+          d,
+          class: "kg-edge" + (dimmed ? " dimmed" : ""),
+          stroke: isConnectedToFocus ? "var(--primary)" : "var(--border-strong)",
+          "stroke-width": isConnectedToFocus ? "2.4" : "1.25",
+          "stroke-opacity": isConnectedToFocus ? "0.95" : "0.55",
+          "marker-end": isConnectedToFocus ? "url(#arrow-active)" : "url(#arrow-normal)"
+        }));
+
+        // Show crisp relation label pill on edges connected to active focus node
+        if (isConnectedToFocus) {
+          const relSpec = relMap.get(e.relation);
+          const relText = relSpec ? relSpec.label : e.relation;
+          const lx = bend ? mx + bend * 0.55 : mx;
+          const ly = my;
+          const pillW = Math.max(46, relText.length * 12 + 12);
+          const lg = svgEl("g");
+          lg.appendChild(svgEl("rect", {
+            x: lx - pillW / 2,
+            y: ly - 10,
+            width: pillW,
+            height: 20,
+            rx: 10,
+            fill: "var(--card)",
+            stroke: "var(--primary)",
+            "stroke-width": "1"
+          }));
+          const lt = svgEl("text", {
+            x: lx,
+            y: ly + 4,
+            "text-anchor": "middle",
+            fill: "var(--primary)",
+            "font-size": "11",
+            "font-weight": "600"
+          });
+          lt.textContent = relText;
+          lg.appendChild(lt);
+          edgeLabelsLayer.appendChild(lg);
+        }
+      });
+
+      // 3. Nodes
+      KB.nodes.forEach(node => {
+        const pos = positions.get(node.id);
+        if (!pos) return;
+        const tSpec = typeMap.get(node.type);
+        const col = typeColor(node.type);
+        const isSelected = node.id === state.selectedId;
+        const isMatched = matchedIds.has(node.id);
+        const isNeighbor = focusNeighbors ? focusNeighbors.has(node.id) : true;
+        const isDimmed = hasExplicitFilter ? !isMatched : (activeFocusId ? !isNeighbor : false);
+        const isMastered = state.mastered.has(node.id);
+
+        const g = svgEl("g", {
+          class: "kg-node" + (isDimmed ? " dimmed" : ""),
+          transform: `translate(${pos.x}, ${pos.y})`
+        });
+
+        g.appendChild(svgEl("rect", {
+          x: 0, y: 0, width: NODE_W, height: NODE_H, rx: 9, ry: 9,
+          class: "kg-node-box",
+          fill: isSelected ? "var(--surface)" : "var(--card)",
+          stroke: isSelected ? "var(--primary)" : col,
+          "stroke-width": isSelected ? "2.6" : "1.4"
+        }));
+
+        g.appendChild(svgEl("rect", {
+          x: 0, y: 0, width: 5, height: NODE_H, rx: 2.5,
+          fill: col
+        }));
+
+        const titleEl = svgEl("text", {
+          x: 13, y: 21, fill: "var(--fg)", "font-size": "12.5", "font-weight": "700"
+        });
+        const prefix = node.blindspot_rank ? (isMastered ? "✓ " : "⚡ ") : ((tSpec?.icon || "") + " ");
+        titleEl.textContent = truncate(prefix + (node.short_label || node.title), 17);
+        g.appendChild(titleEl);
+
+        const subEl = svgEl("text", {
+          x: 13, y: 39, fill: "var(--muted)", "font-size": "11"
+        });
+        const paperCount = (node.source_papers || []).length;
+        const metaLine = `${tSpec?.label || node.type}${paperCount > 0 ? " · " + paperCount + "篇" : ""}`;
+        subEl.textContent = truncate(metaLine, 22);
+        g.appendChild(subEl);
+
+        if (node.blindspot_rank) {
+          g.appendChild(svgEl("circle", {
+            cx: NODE_W - 12, cy: 13, r: 4.5,
+            fill: isMastered ? "var(--success)" : "var(--warning)"
+          }));
+        }
+
+        g.addEventListener("mouseenter", () => {
+          if (!draggingNodeId) {
+            state.hoveredId = node.id;
+            renderGraph();
+          }
+        });
+        g.addEventListener("mouseleave", () => {
+          if (!draggingNodeId) {
+            state.hoveredId = null;
+            renderGraph();
+          }
+        });
+        g.addEventListener("mousedown", (ev) => {
+          ev.stopPropagation();
+          draggingNodeId = node.id;
+          const pt = screenToWorld(ev.clientX, ev.clientY);
+          dragOffset = { x: pt.x - pos.x, y: pt.y - pos.y };
+        });
+        g.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectNode(node.id);
+        });
+
+        nodesLayer.appendChild(g);
+      });
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = svg.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left - state.transform.x) / state.transform.scale,
+        y: (clientY - rect.top - state.transform.y) / state.transform.scale
+      };
+    }
+
+    function fitGraph() {
+      if (KB.nodes.length === 0) return;
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      positions.forEach(p => {
+        minX = Math.min(minX, p.x);
+        maxX = Math.max(maxX, p.x + NODE_W);
+        minY = Math.min(minY, p.y);
+        maxY = Math.max(maxY, p.y + NODE_H);
+      });
+      laneRects.forEach(l => {
+        minX = Math.min(minX, l.x);
+        maxX = Math.max(maxX, l.x + l.w);
+        minY = Math.min(minY, l.y);
+        maxY = Math.max(maxY, l.y + l.h);
+      });
+
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const pad = 42;
+      const contentW = Math.max(1, maxX - minX);
+      const contentH = Math.max(1, maxY - minY);
+      state.transform.scale = Math.max(0.28, Math.min(1.05, Math.min((rect.width - pad * 2) / contentW, (rect.height - pad * 2) / contentH)));
+      state.transform.x = (rect.width - contentW * state.transform.scale) / 2 - minX * state.transform.scale;
+      state.transform.y = (rect.height - contentH * state.transform.scale) / 2 - minY * state.transform.scale;
+      applyTransform();
+    }
+
+    function centerOnNode(id) {
+      const p = positions.get(id);
+      if (!p) return;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      state.transform.scale = Math.max(state.transform.scale, 0.92);
+      state.transform.x = rect.width / 2 - (p.x + NODE_W / 2) * state.transform.scale;
+      state.transform.y = rect.height / 2 - (p.y + NODE_H / 2) * state.transform.scale;
+      applyTransform();
+    }
+
+    // =========================================================================
+    // Catalog View, Papers/Benchmarks View, Study View & Inspector Drawer
+    // =========================================================================
+    function renderCatalog() {
+      const container = document.getElementById("catalog-container");
+      const filtered = KB.nodes.filter(nodeMatchesFilters);
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="notice-box">没有匹配当前搜索或筛选条件的知识节点，请尝试清空搜索词或切换「全部」。</div>`;
+        return;
+      }
+
+      const domains = [...KB.ontology.domains].sort((a, b) => a.order - b.order);
+      let html = "";
+      domains.forEach(dom => {
+        const items = filtered.filter(n => n.domain === dom.id);
+        if (items.length === 0) return;
+        html += `
+          <div class="domain-section">
+            <div class="domain-heading">
+              <h2><span class="legend-dot" style="background:${domainColor(dom.id)};"></span>${esc(dom.label)}</h2>
+              <span style="font-size:12px; color:var(--muted);">${items.length} 条知识</span>
+            </div>
+            <div class="card-grid">
+              ${items.map(n => {
+                const tSpec = typeMap.get(n.type);
+                const isSel = n.id === state.selectedId;
+                const done = state.mastered.has(n.id);
+                return `
+                  <div class="kb-card ${isSel ? "selected" : ""}" data-select="${esc(n.id)}">
+                    <div class="card-top">
+                      <span class="badge"><span class="legend-dot" style="background:${typeColor(n.type)}; margin:0;"></span>${esc(tSpec?.icon || "")} ${esc(tSpec?.label || n.type)}</span>
+                      ${n.blindspot_rank ? `<span style="font-size:12px; font-weight:600; color:${done ? "var(--success)" : "var(--warning)"};">${done ? "✓ 已懂" : "⚡ 盲点 #" + n.blindspot_rank}</span>` : ""}
+                    </div>
+                    <h3>${esc(n.title)}</h3>
+                    <p>${esc(n.summary)}</p>
+                    <div class="card-foot">
+                      <span>${(n.source_papers || []).map(p => esc(p)).join(" · ") || "共享底层概念"}</span>
+                      <button class="link-btn" data-locate="${esc(n.id)}">图谱定位</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+
+      container.querySelectorAll("[data-select]").forEach(el => {
+        el.addEventListener("click", () => selectNode(el.getAttribute("data-select")));
+      });
+      container.querySelectorAll("[data-locate]").forEach(btn => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const id = btn.getAttribute("data-locate");
+          selectNode(id);
+          switchView("graph");
+          requestAnimationFrame(() => centerOnNode(id));
+        });
+      });
+    }
+
+    function renderPapersView() {
+      const container = document.getElementById("papers-container");
+      const categories = ["all", ...Array.from(new Set(KB.benchmarks.map(b => b.category)))];
+      const filteredBench = KB.benchmarks.filter(b => {
+        if (state.benchCategory !== "all" && b.category !== state.benchCategory) return false;
+        if (state.paperFilter !== "all" && b.source_paper !== state.paperFilter) return false;
+        if (state.search.trim()) {
+          const q = state.search.trim().toLowerCase();
+          return [b.method_name, b.category, b.base_model, b.config, b.metric_delta, b.notes]
+            .join(" ").toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      const papersHtml = KB.papers.map(p => {
+        const linkedCount = KB.nodes.filter(n => (n.source_papers || []).includes(p.id)).length;
+        return `
+          <div class="paper-card">
+            <div class="paper-head">
+              <div>
+                <h3>[模块 ${p.module}] ${esc(p.title)}</h3>
+                <div class="paper-meta">
+                  ${esc(p.id)} · ${esc(p.venue || String(p.year))} · 作者：${esc((p.authors || []).join(", "))} · 关联 ${linkedCount} 个知识节点
+                </div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn primary" data-focus-paper="${esc(p.id)}">在图谱中聚焦此论文</button>
+                ${p.url ? `<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener" style="text-decoration:none;">arXiv 原文 ↗</a>` : ""}
+              </div>
+            </div>
+            <p style="margin:6px 0; font-size:13px; line-height:1.55;">${esc(p.one_liner)}</p>
+            ${p.takeaways && p.takeaways.length ? `
+              <ul class="takeaway-list">
+                ${p.takeaways.map(t => `<li>${esc(t)}</li>`).join("")}
+              </ul>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const benchRows = filteredBench.map(b => `
+        <tr>
+          <td><button class="link-btn" data-jump-node="${esc(b.method_id)}">${esc(b.method_name)}</button></td>
+          <td><span class="badge">${esc(b.category)}</span></td>
+          <td>${esc(b.base_model)}</td>
+          <td><code>${esc(b.compression_or_bits)}</code></td>
+          <td>${esc(b.metric_delta)}</td>
+          <td><strong>${esc(b.speedup)}</strong></td>
+          <td class="wrap-cell">${esc(b.notes)}</td>
+        </tr>
+      `).join("");
+
+      container.innerHTML = `
+        <h2 style="margin:0 0 12px; font-size:15px;">📄 已入库论文总览（共 ${KB.papers.length} 篇，支持持续增量扩展）</h2>
+        ${papersHtml}
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:22px 0 10px;">
+          <h2 style="margin:0; font-size:15px;">📊 跨论文实验基准矩阵（${filteredBench.length} 条记录）</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;" id="bench-cat-bar">
+            ${categories.map(c => `
+              <button class="chip ${state.benchCategory === c ? "active" : ""}" data-bcat="${esc(c)}">${c === "all" ? "全部类别" : esc(c)}</button>
+            `).join("")}
+          </div>
+        </div>
+        <div class="notice-box">
+          ⚠️ <strong>科学阅读提醒</strong>：表中数据直接摘自各论文原始报告，不同行使用的基座模型（1.3B–175B）与校准集不同，且大模型通常更抗压缩，请勿直接跨模型横向排“冠军”，应重点关注同档位方法趋势。
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>代表方法</th>
+                <th>类别</th>
+                <th>基座模型</th>
+                <th>位宽 / 稀疏率</th>
+                <th>质量变化（ΔPPL）</th>
+                <th>实测加速比</th>
+                <th>核心特点备注</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${benchRows || `<tr><td colspan="7" style="text-align:center; color:var(--muted);">当前筛选下无匹配记录</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      container.querySelectorAll("[data-focus-paper]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const pid = btn.getAttribute("data-focus-paper");
+          state.paperFilter = pid;
+          document.getElementById("paper-filter").value = pid;
+          switchView("graph");
+          renderAll();
+          requestAnimationFrame(fitGraph);
+        });
+      });
+
+      container.querySelectorAll("[data-bcat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.benchCategory = btn.getAttribute("data-bcat");
+          renderPapersView();
+        });
+      });
+
+      container.querySelectorAll("[data-jump-node]").forEach(btn => {
+        btn.addEventListener("click", () => selectNode(btn.getAttribute("data-jump-node")));
+      });
+    }
+
+    function renderStudyView() {
+      const container = document.getElementById("study-container");
+      const blindspots = KB.nodes
+        .filter(n => n.blindspot_rank !== null && n.blindspot_rank !== undefined)
+        .sort((a, b) => a.blindspot_rank - b.blindspot_rank);
+
+      const doneCount = blindspots.filter(n => state.mastered.has(n.id)).length;
+      const pct = blindspots.length ? Math.round((doneCount / blindspots.length) * 100) : 0;
+
+      container.innerHTML = `
+        <div class="progress-bar-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <strong style="font-size:14px;">⚡ 全库高频核心盲点扫盲进度</strong>
+            <span style="font-family:monospace; font-weight:700;">${doneCount} / ${blindspots.length}（${pct}%）</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <p style="margin:8px 0 0; font-size:12px; color:var(--muted);">
+            点击任意盲点查看右侧「大白话 + 生活类比 + 语义关联」，看懂后勾选（进度自动持久化保存在本地浏览器）。
+          </p>
+        </div>
+
+        ${blindspots.map(n => {
+          const done = state.mastered.has(n.id);
+          const dom = domainMap.get(n.domain);
+          return `
+            <div class="study-row" data-study-select="${esc(n.id)}">
+              <input type="checkbox" ${done ? "checked" : ""} data-study-check="${esc(n.id)}" />
+              <div style="flex:1; min-width:0;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                  <strong style="font-size:13.5px; ${done ? "text-decoration:line-through; color:var(--muted);" : ""}">
+                    #${n.blindspot_rank} · ${esc(n.title)}
+                  </strong>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <span class="badge">${esc(dom?.label || n.domain)}</span>
+                    <button class="link-btn" data-study-locate="${esc(n.id)}">图谱定位</button>
+                  </div>
+                </div>
+                <p style="margin:5px 0 0; font-size:12px; color:var(--muted); line-height:1.5;">${esc(n.summary)}</p>
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      container.querySelectorAll("[data-study-check]").forEach(cb => {
+        cb.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          toggleMastered(cb.getAttribute("data-study-check"));
+        });
+      });
+      container.querySelectorAll("[data-study-select]").forEach(row => {
+        row.addEventListener("click", () => selectNode(row.getAttribute("data-study-select")));
+      });
+      container.querySelectorAll("[data-study-locate]").forEach(btn => {
+        btn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const id = btn.getAttribute("data-study-locate");
+          selectNode(id);
+          switchView("graph");
+          requestAnimationFrame(() => centerOnNode(id));
+        });
+      });
+    }
+
+    function renderInspector() {
+      const body = document.getElementById("inspector-body");
+      const node = nodeMap.get(state.selectedId);
+      if (!node) {
+        body.innerHTML = `<p style="color:var(--muted); font-size:13px;">点击任意知识节点查看详情。</p>`;
+        return;
+      }
+
+      const tSpec = typeMap.get(node.type);
+      const dSpec = domainMap.get(node.domain);
+      const done = state.mastered.has(node.id);
+      const outEdges = outEdgesMap.get(node.id) || [];
+      const inEdges = inEdgesMap.get(node.id) || [];
+      const nodeBenches = benchByMethod.get(node.id) || [];
+
+      const renderEdgeBtn = (edge, otherId) => {
+        const other = nodeMap.get(otherId);
+        if (!other) return "";
+        const rSpec = relMap.get(edge.relation);
+        return `
+          <button class="rel-btn" data-jump="${esc(other.id)}">
+            <div class="rel-btn-top">
+              <span>${esc(typeMap.get(other.type)?.icon || "")} ${esc(other.short_label || other.title)}</span>
+              <span class="rel-tag">${esc(rSpec?.label || edge.relation)}</span>
+            </div>
+            ${edge.label ? `<div class="rel-desc">${esc(edge.label)}</div>` : ""}
+          </button>
+        `;
+      };
+
+      body.innerHTML = `
+        <div style="padding-bottom:12px; margin-bottom:12px; border-bottom:1px solid var(--border);">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+            <div style="display:flex; flex-wrap:wrap; gap:5px;">
+              <span class="badge"><span class="legend-dot" style="background:${typeColor(node.type)}; margin:0;"></span>${esc(tSpec?.icon || "")} ${esc(tSpec?.label || node.type)}</span>
+              <span class="badge">${esc(dSpec?.label || node.domain)}</span>
+            </div>
+            <button id="btn-master-toggle" class="btn" style="${done ? "background:var(--success); border-color:var(--success); color:#fff;" : ""}">
+              ${done ? "✓ 已掌握" : "标记已掌握"}
+            </button>
+          </div>
+          <h2 style="margin:0; font-size:16px; line-height:1.35;">${esc(node.title)}</h2>
+          <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:5px;">
+            ${(node.source_papers || []).map(pid => `<span class="badge">📄 ${esc(pid)}</span>`).join("")}
+            ${(node.references || []).map(ref => `<span class="badge" style="color:var(--muted);">${esc(ref)}</span>`).join("")}
+          </div>
+        </div>
+
+        <div class="info-block">
+          <div class="info-block-title">🎯 一句话定义</div>
+          <p>${esc(node.summary)}</p>
+        </div>
+
+        ${node.plain_explanation ? `
+          <div class="info-block">
+            <div class="info-block-title">💡 大白话精讲</div>
+            <p>${esc(node.plain_explanation)}</p>
+          </div>
+        ` : ""}
+
+        ${node.analogy ? `
+          <div class="info-block muted">
+            <div class="info-block-title">🧩 生活化类比</div>
+            <p>${esc(node.analogy)}</p>
+          </div>
+        ` : ""}
+
+        ${node.key_details && node.key_details.length ? `
+          <div class="info-block muted">
+            <div class="info-block-title">📌 关键技术要点</div>
+            <ul class="detail-ul">
+              ${node.key_details.map(d => `<li>${esc(d)}</li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
+
+        ${nodeBenches.length ? `
+          <div class="info-block muted">
+            <div class="info-block-title">📊 关联实验基准（${nodeBenches.length} 条）</div>
+            <ul class="detail-ul">
+              ${nodeBenches.map(b => `<li><strong>${esc(b.method_name)}</strong>（${esc(b.base_model)}，<code>${esc(b.compression_or_bits)}</code>）：${esc(b.metric_delta)}，加速 <strong>${esc(b.speedup)}</strong></li>`).join("")}
+            </ul>
+          </div>
+        ` : ""}
+
+        ${outEdges.length ? `
+          <div class="rel-group-title">→ 关联指向（出边 · ${outEdges.length}）</div>
+          ${outEdges.map(e => renderEdgeBtn(e, e.target)).join("")}
+        ` : ""}
+
+        ${inEdges.length ? `
+          <div class="rel-group-title">← 被以下节点关联（入边 · ${inEdges.length}）</div>
+          ${inEdges.map(e => renderEdgeBtn(e, e.source)).join("")}
+        ` : ""}
+      `;
+
+      document.getElementById("btn-master-toggle").addEventListener("click", () => toggleMastered(node.id));
+      body.querySelectorAll("[data-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-jump");
+          selectNode(targetId);
+          if (state.view === "graph") centerOnNode(targetId);
+        });
+      });
+    }
+
+    function selectNode(id) {
+      if (!nodeMap.has(id)) return;
+      state.selectedId = id;
+      renderInspector();
+      if (state.view === "graph") renderGraph();
+      if (state.view === "catalog") renderCatalog();
+    }
+
+    function toggleMastered(id) {
+      if (state.mastered.has(id)) state.mastered.delete(id);
+      else state.mastered.add(id);
+      saveMastered();
+      renderAll();
+    }
+
+    function switchView(nextView) {
+      state.view = nextView;
+      document.querySelectorAll("#nav-tabs .nav-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.getAttribute("data-view") === nextView);
+      });
+      ["graph", "catalog", "papers", "study"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("hidden", v !== nextView);
+      });
+      renderCurrentView();
+      if (nextView === "graph") requestAnimationFrame(fitGraph);
+    }
+
+    function renderCurrentView() {
+      if (state.view === "graph") renderGraph();
+      else if (state.view === "catalog") renderCatalog();
+      else if (state.view === "papers") renderPapersView();
+      else if (state.view === "study") renderStudyView();
+    }
+
+    function renderAll() {
+      renderInspector();
+      renderCurrentView();
+      renderLegend();
+    }
+
+    function renderLegend() {
+      const legend = document.getElementById("graph-legend");
+      legend.innerHTML = KB.ontology.node_types.map(t =>
+        `<span><span class="legend-dot" style="background:${typeColor(t.id)};"></span>${esc(t.icon)} ${esc(t.label)}</span>`
+      ).join("") + `<span style="color:var(--warning); font-weight:700;">⚡ 高频盲点</span>`;
+    }
+
+    // =========================================================================
+    // Bootstrap UI Controls & Graph Pan/Zoom/Drag
+    // =========================================================================
+    function initControls() {
+      document.getElementById("kb-title").textContent = KB.title;
+      document.getElementById("kb-stats-line").textContent =
+        `已收录 ${KB.stats.paper_count} 篇论文 · ${KB.stats.node_count} 个知识节点 · ${KB.stats.edge_count} 条语义关系 · ${KB.stats.benchmark_count} 条基准记录 · ${KB.stats.blindspot_count} 个核心盲点`;
+
+      const paperSel = document.getElementById("paper-filter");
+      KB.papers.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `[M${p.module}] ${p.short_name}`;
+        paperSel.appendChild(opt);
+      });
+      paperSel.addEventListener("change", () => {
+        state.paperFilter = paperSel.value;
+        renderCurrentView();
+      });
+
+      const typeBar = document.getElementById("type-chips");
+      typeBar.innerHTML = `<button class="chip active" data-type="all">全部类型</button>` +
+        KB.ontology.node_types.map(t =>
+          `<button class="chip" data-type="${esc(t.id)}">${esc(t.icon)} ${esc(t.label)} (${KB.stats.nodes_by_type[t.id] || 0})</button>`
+        ).join("");
+      typeBar.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.typeFilter = btn.getAttribute("data-type");
+          typeBar.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          btn.classList.add("active");
+          renderCurrentView();
+        });
+      });
+
+      document.querySelectorAll("#nav-tabs .nav-tab").forEach(tab => {
+        tab.addEventListener("click", () => switchView(tab.getAttribute("data-view")));
+      });
+
+      document.getElementById("global-search").addEventListener("input", (ev) => {
+        state.search = ev.target.value;
+        renderCurrentView();
+      });
+
+      document.querySelectorAll("[data-tag]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.tagFilter = btn.getAttribute("data-tag");
+          document.querySelectorAll("[data-tag]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderGraph();
+        });
+      });
+
+      document.getElementById("layout-clustered").addEventListener("click", () => {
+        state.layout = "clustered";
+        document.getElementById("layout-clustered").classList.add("active");
+        document.getElementById("layout-force").classList.remove("active");
+        computeClusteredLayout();
+        renderGraph();
+        fitGraph();
+      });
+
+      document.getElementById("layout-force").addEventListener("click", () => {
+        state.layout = "force";
+        document.getElementById("layout-force").classList.add("active");
+        document.getElementById("layout-clustered").classList.remove("active");
+        initForceLayout();
+        renderGraph();
+        fitGraph();
+      });
+
+      document.getElementById("btn-zoom-in").addEventListener("click", () => {
+        state.transform.scale = Math.min(2.2, state.transform.scale * 1.15);
+        applyTransform();
+      });
+      document.getElementById("btn-zoom-out").addEventListener("click", () => {
+        state.transform.scale = Math.max(0.25, state.transform.scale * 0.86);
+        applyTransform();
+      });
+      document.getElementById("btn-fit").addEventListener("click", fitGraph);
+
+      document.getElementById("btn-focus-graph").addEventListener("click", () => {
+        if (!state.selectedId) return;
+        switchView("graph");
+        requestAnimationFrame(() => centerOnNode(state.selectedId));
+      });
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        const next = isDark() ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+        renderAll();
+      });
+
+      const modal = document.getElementById("modal-guide");
+      document.getElementById("btn-add-guide").addEventListener("click", () => modal.classList.remove("hidden"));
+      document.getElementById("btn-close-modal").addEventListener("click", () => modal.classList.add("hidden"));
+      modal.addEventListener("click", (ev) => { if (ev.target === modal) modal.classList.add("hidden"); });
+
+      // Pan & Node Drag & Wheel Zoom
+      let isPanning = false;
+      let panStart = { x: 0, y: 0 };
+
+      svg.addEventListener("mousedown", (ev) => {
+        if (ev.target.closest(".kg-node")) return;
+        isPanning = true;
+        panStart = { x: ev.clientX - state.transform.x, y: ev.clientY - state.transform.y };
+      });
+
+      window.addEventListener("mousemove", (ev) => {
+        if (draggingNodeId) {
+          const pt = screenToWorld(ev.clientX, ev.clientY);
+          const pos = positions.get(draggingNodeId);
+          if (pos) {
+            pos.x = pt.x - dragOffset.x;
+            pos.y = pt.y - dragOffset.y;
+            renderGraph();
+          }
+          return;
+        }
+        if (!isPanning) return;
+        state.transform.x = ev.clientX - panStart.x;
+        state.transform.y = ev.clientY - panStart.y;
+        applyTransform();
+      });
+
+      window.addEventListener("mouseup", () => {
+        isPanning = false;
+        draggingNodeId = null;
+      });
+
+      svg.addEventListener("wheel", (ev) => {
+        ev.preventDefault();
+        const rect = svg.getBoundingClientRect();
+        const mx = ev.clientX - rect.left;
+        const my = ev.clientY - rect.top;
+        const factor = ev.deltaY < 0 ? 1.1 : 0.91;
+        const nextScale = Math.max(0.25, Math.min(2.2, state.transform.scale * factor));
+        state.transform.x = mx - (mx - state.transform.x) * (nextScale / state.transform.scale);
+        state.transform.y = my - (my - state.transform.y) * (nextScale / state.transform.scale);
+        state.transform.scale = nextScale;
+        applyTransform();
+      }, { passive: false });
+
+      window.addEventListener("resize", () => {
+        if (state.view === "graph") fitGraph();
+      });
+    }
+
+    initTheme();
+    computeClusteredLayout();
+    initControls();
+    renderAll();
+    requestAnimationFrame(fitGraph);
+  </script>
+</body>
+</html>

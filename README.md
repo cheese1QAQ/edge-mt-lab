@@ -25,14 +25,15 @@ edge-mt-lab/
 ├── docs/
 │   ├── research-plan.md      # 硬件物理边界分析、四大研究主线与评测体系
 │   └── reading-list.md       # 77 条 / 85 篇经核验的前沿论文精读清单（含逐层量化/剪枝专题）
+├── knowledge_base/           # 统一可扩展研究知识图谱与可视化知识库（YAML 源 + 离线 HTML）
 ├── notes/                    # 论文精读笔记库与统一笔记模板
 ├── experiments/
 │   ├── tracks/               # 4 条研究主线实验目录与记录规范
 │   └── reports/              # 结构化 JSON 评测报告（Pareto 曲线数据源）
 ├── datasets/                 # 评测集 Schema 与小规模多语种/OCR 噪声冒烟测试集
-├── src/edge_mt_lab/          # Python 研究工具链：硬件预算估算器、Schema 与 Benchmark 套件
-├── tests/                    # 零 GPU 可运行的单元测试（CI 门禁）
-├── Makefile                  # 统一开发、检查与实验命令入口
+├── src/edge_mt_lab/          # Python 研究工具链：硬件预算估算器、知识图谱编译器与 Benchmark 套件
+├── tests/                    # 零 GPU 可运行的单元测试（CI 门禁，含知识库完整性校验）
+├── Makefile                  # 统一开发、检查、知识库构建与实验命令入口
 └── CONTRIBUTING.md           # GitHub Flow、Conventional Commits 与可复现实验规范
 ```
 
@@ -52,6 +53,9 @@ make doctor
 
 # 4. 校验评测集 Schema 并执行基准框架干跑（零 GPU）
 make bench-dry
+
+# 5. 校验全部论文 YAML 并编译统一离线可视化知识图谱（knowledge_base/dist/index.html）
+make kb
 ```
 
 ---
@@ -60,6 +64,7 @@ make bench-dry
 
 - [研究总方案与四大实验主线](docs/research-plan.md)
 - [前沿文献精读清单（77 条 / 85 篇核验论文 + 四周路线图）](docs/reading-list.md)
+- [统一可视化研究知识图谱与维护指南](knowledge_base/README.md)
 - [论文笔记索引与模板](notes/README.md)
 - [实验目录与报告规范](experiments/README.md)
 - [贡献与可复现规范](CONTRIBUTING.md)

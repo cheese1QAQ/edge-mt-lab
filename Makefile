@@ -1,6 +1,6 @@
 UV ?= uv
 
-.PHONY: help sync lint format typecheck test check doctor bench-dry
+.PHONY: help sync lint format typecheck test check doctor bench-dry kb kb-check
 
 help:
 	@echo "Edge-MT-Lab Research Commands:"
@@ -12,6 +12,8 @@ help:
 	@echo "  make check      Run full CI gate (lint + typecheck + test)"
 	@echo "  make doctor     Inspect hardware and compute 2-4GB VRAM budgets"
 	@echo "  make bench-dry  Validate eval dataset & dry-run benchmark harness"
+	@echo "  make kb         Validate YAML sources & build visual knowledge graph"
+	@echo "  make kb-check   Validate knowledge base YAML schema & referential integrity"
 
 sync:
 	$(UV) sync --extra dev
@@ -37,3 +39,9 @@ doctor:
 
 bench-dry:
 	$(UV) run edge-mt-lab bench --dry-run
+
+kb:
+	$(UV) run edge-mt-lab kb build
+
+kb-check:
+	$(UV) run edge-mt-lab kb validate
