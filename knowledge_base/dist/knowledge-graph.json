@@ -1,0 +1,2270 @@
+{
+  "schema_version": "1.0",
+  "title": "Edge-MT-Lab 可视化研究知识图谱与知识库",
+  "description": "面向低显存（2~4 GB）大模型轻量化与机器翻译研究的统一可扩展知识库，支持按论文增量入库、自动去重合并与离线多视图交互可视化。",
+  "ontology": {
+    "node_types": [
+      {
+        "id": "paper",
+        "label": "论文文献",
+        "description": "已精读并入库的研究论文或综述节点",
+        "color_light": "#1d4ed8",
+        "color_dark": "#60a5fa",
+        "icon": "📄"
+      },
+      {
+        "id": "bottleneck",
+        "label": "系统/硬件瓶颈",
+        "description": "制约 LLM 显存、带宽、算力或精度的根本痛点",
+        "color_light": "#dc2626",
+        "color_dark": "#f87171",
+        "icon": "🧱"
+      },
+      {
+        "id": "paradigm",
+        "label": "压缩范式/分支",
+        "description": "方法论大类与技术路线分类（如 QAT、Weight-Only PTQ、结构化剪枝）",
+        "color_light": "#7c3aed",
+        "color_dark": "#a78bfa",
+        "icon": "🧭"
+      },
+      {
+        "id": "method",
+        "label": "代表算法/架构",
+        "description": "具体算法、模型架构或系统算子（如 AWQ、SmoothQuant、Wanda、MINILLM）",
+        "color_light": "#0891b2",
+        "color_dark": "#22d3ee",
+        "icon": "⚙️"
+      },
+      {
+        "id": "metric",
+        "label": "指标与评测基准",
+        "description": "衡量模型效率（MFU/延迟）与能力（PPL/Zero-shot/推理）的尺度",
+        "color_light": "#0d9488",
+        "color_dark": "#2dd4bf",
+        "icon": "📏"
+      },
+      {
+        "id": "insight",
+        "label": "核心洞见/Remark",
+        "description": "跨论文的高价值经验法则、作者 Remark 或批判性精读纠偏",
+        "color_light": "#d97706",
+        "color_dark": "#fbbf24",
+        "icon": "💡"
+      },
+      {
+        "id": "challenge",
+        "label": "开放挑战/未来方向",
+        "description": "尚未彻底解决的科研难题与潜在发论文切入点",
+        "color_light": "#db2777",
+        "color_dark": "#f472b6",
+        "icon": "🔭"
+      },
+      {
+        "id": "qa",
+        "label": "研究问答沉淀",
+        "description": "阅读过程中结合自身项目与硬件条件形成的问答思考记录",
+        "color_light": "#4f46e5",
+        "color_dark": "#818cf8",
+        "icon": "💬"
+      }
+    ],
+    "relation_types": [
+      {
+        "id": "covers",
+        "label": "涵盖/归类",
+        "description": "某篇综述或论文系统覆盖某范式、方法或方向"
+      },
+      {
+        "id": "sub_category_of",
+        "label": "属于分支",
+        "description": "具体方法或子范式归属于上层技术大类"
+      },
+      {
+        "id": "solves",
+        "label": "解决痛点",
+        "description": "某技术方案针对性突破某硬件、显存或数值瓶颈"
+      },
+      {
+        "id": "mitigates",
+        "label": "缓解/修复",
+        "description": "某技术用于补偿另一方法带来的精度损失或工程开销"
+      },
+      {
+        "id": "combines_with",
+        "label": "正交组合",
+        "description": "两种方法可叠加协同形成更强压缩或提效方案"
+      },
+      {
+        "id": "evaluates_with",
+        "label": "采用评测",
+        "description": "使用某项效率指标或能力基准衡量该方向效果"
+      },
+      {
+        "id": "inspires",
+        "label": "启发/演化",
+        "description": "思想脉络上的前后继承、共鸣或延伸演进"
+      },
+      {
+        "id": "tradeoff_with",
+        "label": "权衡/约束",
+        "description": "两者之间存在根本张力、前提顺序或硬件制约"
+      }
+    ],
+    "domains": [
+      {
+        "id": "fundamentals",
+        "label": "① 硬件瓶颈与底层直觉",
+        "description": "显存三大件、带宽墙 vs 算力墙、激活异常值与校准集敏感度",
+        "color_light": "#dc2626",
+        "color_dark": "#f87171",
+        "order": 1
+      },
+      {
+        "id": "evaluation",
+        "label": "② 评测指标与基准",
+        "description": "FLOPs / MFU / Latency / Speedup 及 PPL / Zero-shot / 推理评测体系",
+        "color_light": "#0d9488",
+        "color_dark": "#2dd4bf",
+        "order": 2
+      },
+      {
+        "id": "quantization",
+        "label": "③ 量化（Quantization）",
+        "description": "QAT、Weight-Only PTQ、Weight-Activation PTQ 与 KV Cache 量化",
+        "color_light": "#0891b2",
+        "color_dark": "#22d3ee",
+        "order": 3
+      },
+      {
+        "id": "pruning",
+        "label": "④ 剪枝（Pruning）",
+        "description": "非结构化剪枝、结构化剪枝、2:4 半结构化稀疏与动态剪枝",
+        "color_light": "#ea580c",
+        "color_dark": "#fb923c",
+        "order": 4
+      },
+      {
+        "id": "distillation",
+        "label": "⑤ 知识蒸馏（KD）",
+        "description": "黑盒涌现能力蒸馏（CoT/ICL/IF）与白盒分布/隐层蒸馏（MINILLM/GKD/TED）",
+        "color_light": "#db2777",
+        "color_dark": "#f472b6",
+        "order": 5
+      },
+      {
+        "id": "low_rank",
+        "label": "⑥ 低秩分解（Low-Rank）",
+        "description": "矩阵低秩近似 W ≈ UV、激活感知 SVD 与层级选择性降秩",
+        "color_light": "#059669",
+        "color_dark": "#34d399",
+        "order": 6
+      },
+      {
+        "id": "architecture_ext",
+        "label": "⑦ 广义轻量化与前沿延伸",
+        "description": "Token 压缩、高效模块替换（MLA/MoE/DeepEncoder）与低开销训练（EGGROLL）",
+        "color_light": "#7c3aed",
+        "color_dark": "#a78bfa",
+        "order": 7
+      },
+      {
+        "id": "future",
+        "label": "⑧ 开放挑战与研究方向",
+        "description": "Roofline 屋顶线、压缩态 Scaling Law、AutoML 与可解释性",
+        "color_light": "#2563eb",
+        "color_dark": "#60a5fa",
+        "order": 8
+      }
+    ]
+  },
+  "papers": [
+    {
+      "id": "arxiv:2308.07633",
+      "module": 0,
+      "short_name": "LLM Compression Survey (Zhu et al.)",
+      "title": "A Survey on Model Compression for Large Language Models",
+      "authors": [
+        "Xunyu Zhu",
+        "Jian Li",
+        "Yong Liu",
+        "Can Ma",
+        "Weiping Wang"
+      ],
+      "year": 2024,
+      "venue": "TACL 2024 (Vol. 12, pp. 1556–1577)",
+      "url": "https://arxiv.org/abs/2308.07633",
+      "note_path": "notes/00-llm-compression-survey-2024.md",
+      "status": "read",
+      "one_liner": "首篇专门面向 LLM 的模型压缩系统综述，建立「量化 / 剪枝 / 知识蒸馏 / 低秩分解」四大范式、6 大效率指标 + 4 类评测基准、7 条核心洞见与 6 大开放研究方向。",
+      "takeaways": [
+        "按任务相关性区分 Task-based（QAT、KD）与 Task-agnostic（PTQ、剪枝、低秩分解），但 PTQ/剪枝依然强依赖校准集分布（Remark 4）。",
+        "激活异常值（Activation Outliers）是贯穿 AWQ、SmoothQuant、Wanda、KIVI、ASVD 等跨范式代表作的统一底层线索。",
+        "效率评价绝不能只看理论 FLOPs 和单一 WikiText-2 PPL，必须联合 MFU、实测加速比、Roofline 硬件分析及 Zero-shot/推理/未见指令综合评测。",
+        "四大支柱间高度正交，工业与研究最优实践常采用组合拳（结构化剪枝+蒸馏、低秩+量化、架构替换→FP16对齐→统一量化）。"
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "bottleneck:vram-triad",
+      "title": "显存三大件（权重 · KV Cache · 训练状态）",
+      "short_label": "显存三大件",
+      "type": "bottleneck",
+      "domain": "fundamentals",
+      "summary": "GPU 显存主要被模型静态权重、推理期随长度线性增长的 KV Cache，以及训练期反向传播激活/梯度/优化器状态三者瓜分。",
+      "plain_explanation": "GPT-175B 仅用 FP16 存储静态权重就需要 350GB（至少 5 张 80GB A100）；推理长上下文时 KV Cache 持续膨胀成为第二显存杀手；而常规 Adam 全参训练因需缓存中间激活、梯度与一二阶动量，显存占用可达纯推理的 10× 以上。",
+      "analogy": "开饭店占地的三样东西：固定大冰柜（权重）、随点单越积越厚的点菜单（KV Cache）、以及厨师复盘必须保存的全程高清监控录像（反向传播中间激活）。",
+      "key_details": [
+        "权重显存 ≈ 参数量 × 位宽 / 8（FP16 占 2 字节/参数，INT4 约 0.5 字节/参数）",
+        "KV Cache 随 batch × seq_len × num_layers × kv_heads 线性增长",
+        "反向传播训练显存 = 权重 + 梯度 + Adam 动量 + 激活缓存，单卡常需借助 QLoRA / 梯度检查点压缩"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": 1,
+      "source_papers": [],
+      "references": [
+        "arXiv:2308.07633 Sec 1 & Sec 3.2"
+      ]
+    },
+    {
+      "id": "bottleneck:memory-vs-compute-bound",
+      "title": "推理速度瓶颈：带宽墙 vs 算力墙",
+      "short_label": "带宽墙 vs 算力墙",
+      "type": "bottleneck",
+      "domain": "fundamentals",
+      "summary": "Prefill 阶段属于计算密集型（Compute-bound），而自回归 Decode 逐字生成属于访存带宽密集型（Memory-bound）。",
+      "plain_explanation": "每生成一个新 token（小 batch Decode），GPU 都要把整个模型权重从显存搬进片上缓存算一次向量-矩阵乘，算力单元绝大多数时间都在“等数据搬运”。因此把权重从 FP16 压成 INT4 减少 4× 搬运量，哪怕加上反量化步骤也能实现 2–3× 真实解码加速。",
+      "analogy": "大厨切菜只需 1 秒（算力），但每次切完要跑回仓库搬一吨食材花 10 秒（显存带宽）。在 Decode 阶段磨快菜刀没用，把食材真空减重 4 倍（4-bit 权重量化）才能立刻提速。",
+      "key_details": [
+        "Prefill / 大 Batch 服务：高算术强度 → 卡 GPU 峰值算力 → 需 W-A 量化启用低比特 Tensor Core",
+        "Decode / 单用户端侧（如 RTX 3060 240GB/s）：低算术强度 → 卡显存带宽 → 仅权重量化（W4A16）最先见效",
+        "理论分析工具：Section 7.3 提到的 Roofline Model（屋顶线模型）"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": 2,
+      "source_papers": [],
+      "references": [
+        "arXiv:2308.07633 Sec 3.2 & Sec 7.3"
+      ]
+    },
+    {
+      "id": "bottleneck:activation-outliers",
+      "title": "LLM 激活异常值（Activation Outliers）",
+      "short_label": "激活异常值",
+      "type": "bottleneck",
+      "domain": "fundamentals",
+      "summary": "在数十亿参数以上的 LLM 中，极少数固定特征通道的激活数值会系统性地比正常值大 10–100 倍，直接导致均匀量化精度崩塌。",
+      "plain_explanation": "均匀量化必须把刻度尺拉长去包住那个大 100 倍的极端异常值，结果其余 99% 的正常激活值全被压扁到 0 或 1 几个格子里，信息彻底丢失。它不仅是 W-A 量化的头号敌人，也直接启发了 AWQ（按激活找关键权重）、Wanda（权重×激活范数剪枝）、ASVD（激活感知 SVD）和 KIVI（Key 按通道量化）。",
+      "analogy": "班里 99 人身高 1.7 米，混进 1 个 100 米的奥特曼；如果硬用一把 10 格的均匀尺量全班，99 个人全被挤在第 0 格分不清高矮。",
+      "key_details": [
+        "关键规律：异常值跨不同 token 高度集中在少数固定特征通道上（通道相关性极强）",
+        "贯穿四大压缩支柱的统一线索：SmoothQuant / LLM.int8() / AWQ / Wanda / KIVI / ASVD 全在利用这一规律"
+      ],
+      "tags": [
+        "blindspot",
+        "core"
+      ],
+      "blindspot_rank": 9,
+      "source_papers": [],
+      "references": [
+        "arXiv:2308.07633 Sec 3.2.1, 3.2.2, 4.1, 6"
+      ]
+    },
+    {
+      "id": "bottleneck:kv-cache-memory-wall",
+      "title": "长上下文 KV Cache 显存墙",
+      "short_label": "KV Cache 显存墙",
+      "type": "bottleneck",
+      "domain": "fundamentals",
+      "summary": "当输入序列拉长或并发增大时，缓存历史注意力的 Key/Value 张量迅速超越权重本身成为显存与带宽瓶颈。",
+      "plain_explanation": "模型权重加载后大小固定，但 KV Cache 随上下文长度线性暴涨；且 Key 和 Value 内部数值分布极不对称（Key 异常值沿特征通道分布，Value 异常值集中在 token 维），粗暴统一量化会导致长文本严重退化。",
+      "analogy": "两个不同规格的零件盒：Key 盒子竖列尺寸一致必须按列打包，Value 盒子横行尺寸一致必须按行打包，混着压就会压碎。",
+      "key_details": [
+        "两条正交解法：算法/量化层（KVQuant / KIVI 2-bit KV）× 架构层（GQA / DeepSeek MLA 低秩潜在投影）",
+        "Key 量化需特别注意 RoPE 旋转位置编码对通道异常值的混叠效应（Pre-RoPE 量化）"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": 10,
+      "source_papers": [],
+      "references": [
+        "arXiv:2308.07633 Sec 3.2.3"
+      ]
+    },
+    {
+      "id": "bottleneck:calibration-sensitivity",
+      "title": "校准集敏感度（Calibration Data Shift）",
+      "short_label": "校准集敏感度",
+      "type": "bottleneck",
+      "domain": "fundamentals",
+      "summary": "免训练压缩（PTQ 量化与剪枝）对校准数据的领域与质量极度敏感，校准分布偏差会造成下游任务剧烈掉点。",
+      "plain_explanation": "GPTQ、AWQ、Wanda、SliceGPT 等方法虽然不重训，但需要几百条校准样本估计 Hessian 曲率或激活幅值。拿通用英文维基校准出来的模型，用到垂直领域（如特定语种翻译、代码）时可能把领域关键通道误当成冗余压坏。",
+      "analogy": "给工具箱减重时如果只看“平时修自行车”（通用校准集）来决定留哪些扳手，真去“修精密手表”（专业翻译/医学任务）时关键小螺丝刀早就被扔掉了。",
+      "key_details": [
+        "对应综述 Remark 4（引自 Williams & Aletras, 2023）",
+        "实验设计必做消融：通用校准集（WikiText/C4）vs 目标领域校准集"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": 13,
+      "source_papers": [],
+      "references": [
+        "arXiv:2308.07633 Sec 4 Remark 4"
+      ]
+    },
+    {
+      "id": "paper:arxiv-2308-07633",
+      "title": "A Survey on Model Compression for LLMs (arXiv:2308.07633)",
+      "short_label": "LLM 压缩综述 (2024)",
+      "type": "paper",
+      "domain": "fundamentals",
+      "summary": "TACL 2024 奠基综述，系统梳理 LLM 量化、剪枝、知识蒸馏、低秩分解及评测体系与未来挑战。",
+      "plain_explanation": "如果你刚进入大模型轻量化领域，这篇综述就是最好的“世界地图”：它先把显存与速度问题讲透，给出 6 个效率指标和 4 道能力考题，再把四大压缩流派的代表算法、作者的 7 条实战 Remark 和 6 大未解难题一口气铺开。",
+      "analogy": "相当于大语言模型轻量化领域的《总览地图册》，后续精读 SmoothQuant、AWQ、Wanda、KIVI、MiniLLM 等单篇论文时都能在这里找到精准坐标。",
+      "key_details": [
+        "版本：arXiv:2308.07633v4（2024-07-30），正式发表于 TACL 2024",
+        "涵盖范围：截至 2024 年中的核心 LLM 压缩文献",
+        "配套离线笔记：notes/00-llm-compression-survey-2024.md"
+      ],
+      "tags": [
+        "core"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "https://arxiv.org/abs/2308.07633"
+      ]
+    },
+    {
+      "id": "insight:critical-reading-notes",
+      "title": "批判性精读纠偏与 2024 后演进脉络",
+      "short_label": "精读纠偏 & 后续演进",
+      "type": "insight",
+      "domain": "evaluation",
+      "summary": "Table 1/2 跨行基座不同不可直接排冠军；AWQ 靠缩放等效保护而非真存 FP16；2024 下半年后兴起旋转量化、1.58-bit 与词表裁剪。",
+      "plain_explanation": "读综述最怕照单全收：模型越大越抗压，拿 OPT-175B 的 ΔPPL 去和 LLaMA-7B 比毫无意义；另外这篇综述截稿于 2024 年中，之后顺延出的 QuaRot/SpinQuant、QTIP、BitNet b1.58/ParetoQ、Minitron、SVD-LLM V2 与 AdaptiVocab 正好接棒。",
+      "analogy": "",
+      "key_details": [
+        "纠偏 1：Table 1 & 2 数据摘自各原论文，基座规模横跨 1.3B–175B，仅看同档位趋势",
+        "纠偏 2：AWQ 原论文不保留 1% FP16 混合精度，而是逐通道缩放等效提升敏感通道分辨率",
+        "后续衔接：旋转平滑（SpinQuant）、格点/网格 2-bit（QuIP#/QTIP）、原生 1.58-bit（ParetoQ）、剪枝蒸馏（Minitron）"
+      ],
+      "tags": [
+        "core"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Table 1, Table 2, Sec 3.2.1"
+      ]
+    },
+    {
+      "id": "metric:flops-vs-mfu",
+      "title": "效率指标：FLOPs vs MFU 与实测延迟/加速比",
+      "short_label": "FLOPs vs MFU",
+      "type": "metric",
+      "domain": "evaluation",
+      "summary": "压缩效率由 Model Size、FLOPs、MFU、Inference Time、Speedup Ratio、Compression Ratio 六大指标刻画，其中 MFU 揭示“理论省算力”与“真实跑得快”之间的落差。",
+      "plain_explanation": "FLOPs 是纸面计算量，MFU（Mean FLOPS Utilization）是实际发挥出的算力除以设备理论峰值算力。如果压缩破坏了矩阵规整性（如非结构化剪枝），GPU 算力核都在空等数据搬运，MFU 暴跌，理论 FLOPs 减半也换不来真实延迟缩短。",
+      "analogy": "FLOPs 是纸面工作量，MFU 是员工实际干活占比；流程混乱导致 90% 时间在等审批，工作量减半工期照样不缩短。",
+      "key_details": [
+        "Speedup Ratio = 未压缩延迟 / 压缩后延迟；Compression Ratio = 原始体积 / 压缩后体积",
+        "读论文需警惕：区分单个算子微基准加速与端到端生成延迟加速"
+      ],
+      "tags": [
+        "blindspot",
+        "core"
+      ],
+      "blindspot_rank": 3,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 2.1"
+      ]
+    },
+    {
+      "id": "metric:ppl-and-benchmarks",
+      "title": "能力基准：PPL · Zero-shot · 推理 · 未见指令 · LM Harness",
+      "short_label": "PPL & 四道评测关",
+      "type": "metric",
+      "domain": "evaluation",
+      "summary": "压缩后的 LLM 必须跨四道能力关验证：困惑度（WikiText-2/C4/PTB）、零样本常识、复杂推理（GSM8K/BBH）与未见指令泛化（Vicuna），并依托 LM Evaluation Harness 统一复现。",
+      "plain_explanation": "PPL（Perplexity）可理解为预测下一词时“平均在几个候选词里犹豫”，算得极快因此是 Table 1/2 的初筛标配；但 PPL 稳定不保证推理、长文或术语翻译没暗伤，必须配合下游基准全面检查。",
+      "analogy": "PPL 像语文默写流畅度（基础且快），流畅背诵不代表会做数学应用题（GSM8K）或听懂突发新指令（Vicuna-Instructions）。",
+      "key_details": [
+        "PPL：WikiText-2、C4、PTB；Zero-shot：LAMBADA、PIQA、OpenBookQA",
+        "Reasoning：GSM8K、CommonsenseQA、StrategyQA；综合：BIG-Bench（200+ 任务，高难子集 BBH）",
+        "未见指令：Vicuna-Instructions（80 题）、User-Oriented-Instructions（252 题）",
+        "统一框架：EleutherAI LM Evaluation Harness（60+ 学术基准）"
+      ],
+      "tags": [
+        "blindspot",
+        "core"
+      ],
+      "blindspot_rank": 4,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 2.2"
+      ]
+    },
+    {
+      "id": "insight:remarks-1-to-4",
+      "title": "作者洞见 Remark 1–4（PEFT-QAT · 剪枝+蒸馏 · 动态剪枝 · 校准集）",
+      "short_label": "Remarks 1–4（量化与剪枝）",
+      "type": "insight",
+      "domain": "quantization",
+      "summary": "Remark 1 推 PEFT-QAT；Remark 2 推结构化剪枝+KD；Remark 3 推按任务动态剪枝；Remark 4 强调校准集分布决定 PTQ 与剪枝成败。",
+      "plain_explanation": "这 4 条 Remark 是全篇最具工程实战价值的金句：别硬跑全参 QAT（用 LoRA/L4Q）、结构化剪枝后用蒸馏补血（如后续 Minitron）、静态一刀切不如按任务动态剪枝，以及做免训练量化/剪枝前务必认真挑校准集！",
+      "analogy": "",
+      "key_details": [
+        "Remark 1：QAT + PEFT（QLoRA/PEQA/LoftQ → 通用 L4Q）",
+        "Remark 2：Structured Pruning + Knowledge Distillation（直接预示 Minitron）",
+        "Remark 3：Dynamic Pruning 顺应 LLM 多任务参数分化",
+        "Remark 4：Calibration Data 决定下游性能上限（Williams & Aletras, 2023）"
+      ],
+      "tags": [
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.1 & Sec 4"
+      ]
+    },
+    {
+      "id": "method:awq",
+      "title": "AWQ（激活感知权重量化）",
+      "short_label": "AWQ",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "基于输入激活幅值识别 Top 1% 最关键权重通道，并通过等效逐通道缩放保护敏感权重，免过拟合校准集实现高效 W3/W4 量化。",
+      "plain_explanation": "并非所有权重同等重要——决定某通道权重是否关键的不是权重自己有多大，而是它乘上的输入激活有多大！保护这 1% 通道就能保住绝大部分模型智商。",
+      "analogy": "餐厅按客人点单热度（激活幅值）挑出 1% 招牌菜重点把控品控，其余菜品用简化流程，整体口碑几乎不降。",
+      "key_details": [
+        "Table 1：LLaMA2-70B W3A16，WikiText-2 ΔPPL +0.42，加速 3.2×",
+        "【精读纠偏】综述 Sec 3.2.1 简述为“将 Top 1% 高精存储并结合逐通道缩放”；AWQ 原论文为避免混合精度硬件低效，实际是通过放大敏感通道权重（激活反向缩小）实现纯整数网格下的等效保护"
+      ],
+      "tags": [
+        "core",
+        "tuning_free",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.1 & Table 1"
+      ]
+    },
+    {
+      "id": "method:gptq",
+      "title": "GPTQ（基于逆 Hessian 的逐层误差补偿量化）",
+      "short_label": "GPTQ",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "基于 Optimal Brain Quantization，逐层量化并用逆 Hessian 曲率动态微调剩余未量化权重以抵消舍入误差，实现 3/4-bit 免训练量化。",
+      "plain_explanation": "像一行人抬木头：每把一个权重四舍五入产生误差，立刻用二阶曲率算出后面还没量化的权重该微调多少，把整层的输出误差“补锅”抵消掉。",
+      "analogy": "10 人抬木头，第 1 个人力气取整变小了，立刻让后面 9 个人按杠杆比例多使一点劲，保持总平衡不变。",
+      "key_details": [
+        "Table 1：OPT-175B W3A16，WikiText-2 ΔPPL 仅 +0.34，实测加速 3.24×",
+        "缺点：依赖校准集估计 Hessian，校准集过拟合可能影响跨领域泛化"
+      ],
+      "tags": [
+        "core",
+        "tuning_free",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.1 & Table 1"
+      ]
+    },
+    {
+      "id": "method:kivi-kvquant-wkvquant",
+      "title": "KV 量化三剑客：KIVI · KVQuant · WKVQuant",
+      "short_label": "KIVI / KVQuant / WKVQuant",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "KIVI 确立 Key 按通道 / Value 按 token 的 2-bit 免微调范式；KVQuant 引入 Pre-RoPE 量化支撑千万级上下文；WKVQuant 联合压缩权重与 KV。",
+      "plain_explanation": "以前直接量化 KV Cache 会把长文本压傻，KIVI 拆开分布一看才发现 Key 和 Value 应该“横竖分开压”；KVQuant 进一步提醒要在 RoPE 旋转位置编码把通道搅浑之前先压 Key。",
+      "analogy": "",
+      "key_details": [
+        "KIVI：Key per-channel + Value per-token，免微调 2-bit KV Cache",
+        "KVQuant：Pre-RoPE Key 量化 + 非均匀量化，LLaMA-65B KV2 ΔPPL +0.19、加速 1.4×，支持 10M 上下文",
+        "WKVQuant：LLaMA-13B W4A16KV4，ΔPPL 仅 +0.12"
+      ],
+      "tags": [
+        "core",
+        "tuning_free",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.3 & Table 1"
+      ]
+    },
+    {
+      "id": "method:llm-qat-bitdistiller-onebit",
+      "title": "极低比特 QAT 代表：LLM-QAT · BitDistiller · OneBit",
+      "short_label": "LLM-QAT / BitDistiller / OneBit",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "LLM-QAT 用自生成数据实现无外部语料 W4A8 QAT；BitDistiller 攻克 2-bit；OneBit 将权重量化推进至 1-bit 极限。",
+      "plain_explanation": "大模型的原始预训练语料拿不到，LLM-QAT 巧妙地让 FP16 原模型自己吐文本做蒸馏；BitDistiller 在此基础上加入非对称量化与 Confidence-Aware KL 稳定压到 2-bit；OneBit 设计专门的 1-bit 参数表示与初始化冲刺二值化。",
+      "analogy": "",
+      "key_details": [
+        "LLM-QAT：LLaMA-30B W4A8KV16，WikiText-2 ΔPPL +0.5",
+        "BitDistiller：LLaMA2-13B W2A16，WikiText-2 ΔPPL +1.9",
+        "OneBit：LLaMA-13B W1A16，WikiText-2 ΔPPL +4.09"
+      ],
+      "tags": [],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.1 & Table 1"
+      ]
+    },
+    {
+      "id": "method:llmint8-rptq-olive-fp4",
+      "title": "其它异常值驯服流派：LLM.int8() · ZeroQuant · RPTQ · OliVe · OS+ · OmniQuant · LLM-FP4",
+      "short_label": "LLM.int8() / OliVe / FP4 / OmniQuant",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "涵盖隔离异常通道（LLM.int8()）、相似量程通道重排（RPTQ）、局部借位编码（OliVe）、可学习平滑（OmniQuant）与浮点格式（LLM-FP4）。",
+      "plain_explanation": "面对激活异常值，除 SmoothQuant 平滑外，也可以把异常通道单独走 FP16（最稳但拆分慢）、把量程相近的通道聚堆量化、牺牲邻居普通值给异常值腾比特（OliVe 硬件高效）、或直接换带指数位的 FP8/FP4 浮点格式天然覆盖大跨度。",
+      "analogy": "",
+      "key_details": [
+        "ZeroQuant：首个 LLM W-A PTQ（权重分组 + 激活按 token，GPT-J-6B INT8 加速 3.67×）",
+        "LLM.int8()：OPT-13B W8A8 ΔPPL 0.00，加速 1.22×",
+        "OliVe：Outlier-Victim Pair（OVP），BLOOM-7B W4A4 加速高达 4.5×，ΔPPL +2.11",
+        "OmniQuant：LLaMA-7B W4A6 ΔPPL +0.41；LLM-FP4：搜索最优指数偏置与截断范围"
+      ],
+      "tags": [
+        "tuning_free"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.2 & Table 1"
+      ]
+    },
+    {
+      "id": "method:qlora-l4q",
+      "title": "PEFT 融合量化：QLoRA · PEQA · LoftQ · L4Q",
+      "short_label": "QLoRA / LoftQ / L4Q",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "将参数高效微调（LoRA 等）与低比特量化结合，大幅降低低比特训练与适配的显存门槛。",
+      "plain_explanation": "冻结 4-bit 主干省显存，只在 FP16/BF16 LoRA 旁路上微调；QLoRA / PEQA / LoftQ 偏向任务微调，L4Q 则进一步在 LoRA 中学习通用量化步长，迈向低成本通用 QAT。",
+      "analogy": "不再把整副昂贵眼镜重磨，只微调镜片上极轻薄的一层矫正贴片。",
+      "key_details": [
+        "Colab 单卡（16GB–40GB）与 RTX 3060 做微调与量化恢复的首选利器",
+        "对应综述 Remark 1 重点推荐方向"
+      ],
+      "tags": [
+        "colab_friendly",
+        "rtx3060_friendly",
+        "core"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.1 Remark 1"
+      ]
+    },
+    {
+      "id": "method:quip",
+      "title": "QuIP（非相干正交旋转 + LDL 2-bit 量化）",
+      "short_label": "QuIP (2-bit)",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "结合 Hessian LDL 分解与随机正交矩阵 Kronecker 积非相干处理（Incoherence Processing），将异常大权重摊平，率先把 PTQ 推进 2-bit。",
+      "plain_explanation": "给权重矩阵左右乘上随机正交矩阵，相当于旋转坐标系把个别极端突兀的权重能量均匀分散到每个元素上，从而在只有 4 个离散刻度的 2-bit 网格下依然保持可用。",
+      "analogy": "把口袋里一根极长木棍（异常值）斜着均匀折成很多短木片摊平，就能塞进超扁收纳盒（2-bit）。",
+      "key_details": [
+        "Table 1：LLaMA2-70B W2A16，WikiText-2 ΔPPL +3.007",
+        "深远影响：其正交旋转非相干思想直接启发了后续 QuIP#、QuaRot、SpinQuant、QTIP 等 2–4 bit 前沿路线"
+      ],
+      "tags": [
+        "core",
+        "tuning_free"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.1 & Table 1"
+      ]
+    },
+    {
+      "id": "method:smoothquant",
+      "title": "SmoothQuant（激活难度等效平滑迁移）",
+      "short_label": "SmoothQuant",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "利用异常值集中在固定通道的规律，通过数学等价逐通道缩放将量化难度从难压的激活平滑迁移到温和的权重，实现无损 W8A8。",
+      "plain_explanation": "既然 Y = X·W，就把激活 X 的异常通道除以缩放因子 s（削平尖峰），同时把权重 W 对应通道乘以 s，最终矩阵乘结果数学上丝毫不差，但激活瞬间变得温顺好量化！",
+      "analogy": "让 100 米的奥特曼蹲下缩小 10 倍，同时把对应的评分权重放大 10 倍，总分不变但尺子又能精确量全班 99 个人了。",
+      "key_details": [
+        "核心等价公式：Y = (X · diag(s)⁻¹) · (diag(s) · W)",
+        "Table 1：OPT-175B W8A8，WikiText-2 ΔPPL +0.18，加速 1.56×",
+        "后续演进：OS+（补上通道平移消除非对称）、OmniQuant（改为可学习迁移与截断参数）"
+      ],
+      "tags": [
+        "core",
+        "tuning_free"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.2 & Table 1"
+      ]
+    },
+    {
+      "id": "method:spqr-squeezellm-lutgemm",
+      "title": "非均匀与稀疏离群权重保护：SpQR · SqueezeLLM · OWQ · LUT-GEMM",
+      "short_label": "SpQR / SqueezeLLM / LUT-GEMM",
+      "type": "method",
+      "domain": "quantization",
+      "summary": "通过稀疏高精度存储离群权重（OWQ / SpQR）、Hessian 加权非均匀聚类（SqueezeLLM）或二值编码查找表（LUT-GEMM）进一步压低 3-bit 误差与解码延迟。",
+      "plain_explanation": "如果不满足于均匀整数网格，可以把极少数最容易出错的“刺头权重”抽出来用稀疏 FP16 单独存放，或者用 k-means 按 Hessian 敏感度定制非均匀刻度，再靠查表内核加速推理。",
+      "analogy": "",
+      "key_details": [
+        "SpQR：用 L2 输出误差度量敏感度，LLaMA-30B 平均 3.89-bit，ΔPPL 仅 +0.15，加速 2.0×",
+        "SqueezeLLM：Hessian 加权 k-means + 稀疏异常值，LLaMA-13B W3 加速 2.4×",
+        "LUT-GEMM：BCQ 二值编码 + 查找表加速矩阵乘，LLaMA-65B W3 ΔPPL +0.14，加速 2.04×"
+      ],
+      "tags": [
+        "tuning_free"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.1 & Table 1"
+      ]
+    },
+    {
+      "id": "paradigm:qat",
+      "title": "量化感知训练（QAT）",
+      "short_label": "QAT（需重训）",
+      "type": "paradigm",
+      "domain": "quantization",
+      "summary": "在量化约束下重新训练模型权重，主动适应低比特舍入误差，是推向 1–2 bit 极限的主要路线。",
+      "plain_explanation": "直接把权重四舍五入到 1–2 bit（PTQ）精度往往断崖下跌；QAT 让模型戴着低比特“眼镜”重新训练磨合，但全参数重训代价极高，因此结合 PEFT（QLoRA / L4Q）尤为关键。",
+      "analogy": "PTQ 像直接给成年人换一副粗度数眼镜（太离谱会头晕），QAT 像戴着新眼镜重新练视力去适应它。",
+      "key_details": [
+        "代表工作：LLM-QAT（自生成数据免外部语料）、BitDistiller（2-bit 自蒸馏 + Confidence-Aware KL）、OneBit（1-bit 权重表示与初始化）",
+        "Remark 1 推荐与 PEFT（QLoRA / LoftQ / L4Q）结合大幅降本"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": 7,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.1 & Remark 1"
+      ]
+    },
+    {
+      "id": "paradigm:ptq-weight-only",
+      "title": "PTQ 分支 A：仅权重量化（Weight-Only）",
+      "short_label": "仅权重量化 (W3/W4)",
+      "type": "paradigm",
+      "domain": "quantization",
+      "summary": "仅压缩模型权重（激活保持 FP16），无需重训即可在 3–4 bit 下实现 2–3.2× Decode 提速与近乎无损精度，是单卡部署甜点区。",
+      "plain_explanation": "虽需在矩阵乘前片上反量化回 FP16、吃不到低比特整数 Tensor Core 算力，但因为 Decode 阶段本质卡的是显存搬运带宽，把权重体积砍掉 4 倍直接带来巨大端到端加速。",
+      "analogy": "去仓库搬真空压缩的 4 倍轻量食材，哪怕上锅前花半秒拆袋，总出菜速度依然快 3 倍。",
+      "key_details": [
+        "两大学派：数学补偿/旋转打散派（GPTQ / QuIP / LUT-GEMM）vs 保护 Top 1% 敏感权重派（AWQ / OWQ / SpQR / SqueezeLLM）",
+        "Colab 上几分钟完成 7B/8B 校准，RTX 3060 上配合 Marlin / llama.cpp 即可跑出高吞吐"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "tuning_free",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": 8,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.1"
+      ]
+    },
+    {
+      "id": "paradigm:ptq-kv-cache",
+      "title": "PTQ 分支 C：KV Cache 量化",
+      "short_label": "KV Cache 量化",
+      "type": "paradigm",
+      "domain": "quantization",
+      "summary": "专门压缩注意力层缓存的历史 Key 与 Value 张量，打破长上下文与高并发显存瓶颈。",
+      "plain_explanation": "核心发现是 Key 与 Value 分布高度不对称：顺着 Key 按通道、Value 按 token 的物理规律量化，免微调即可压到 2–4 bit 且几乎不掉点。",
+      "analogy": "",
+      "key_details": [
+        "极度适合端侧 2–4 GB 显存下运行长文档/多轮 RAG 翻译",
+        "可与 Weight-Only 量化直接叠加（如 WKVQuant 实现 W4A16KV4）"
+      ],
+      "tags": [
+        "core",
+        "tuning_free",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.3"
+      ]
+    },
+    {
+      "id": "paradigm:ptq-weight-activation",
+      "title": "PTQ 分支 B：权重-激活联合量化（W-A）",
+      "short_label": "权重-激活量化 (W-A)",
+      "type": "paradigm",
+      "domain": "quantization",
+      "summary": "同时量化权重和激活（如 W8A8 / W4A4）以启用 GPU 低比特整数/浮点 Tensor Core 算力，核心战役是驯服激活异常值。",
+      "plain_explanation": "Sec 3.2.2 看似列了 8 篇方法，其实全在用四种姿势解决同一个“奥特曼拉爆尺子”的问题：① 隔离（LLM.int8()）；② 难度转移（SmoothQuant / OS+ / OmniQuant）；③ 通道重排（RPTQ）；④ 换编码格式（OliVe / LLM-FP4）。",
+      "analogy": "",
+      "key_details": [
+        "W8A8 已基本无损（ΔPPL 0.00–0.18）；W4A4 在 2023–2024 年掉点仍较明显（ΔPPL +2.1 至 +5.8）",
+        "最利好 Prefill 与大 Batch 吞吐（Compute-bound）场景"
+      ],
+      "tags": [
+        "core",
+        "tuning_free"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3.2.2"
+      ]
+    },
+    {
+      "id": "paradigm:quantization",
+      "title": "量化（Quantization）",
+      "short_label": "量化总纲",
+      "type": "paradigm",
+      "domain": "quantization",
+      "summary": "保持参数总数不变，通过降低每个数值的存储与计算位宽（FP16 → 8/4/3/2/1-bit）换取显存压缩与加速。",
+      "plain_explanation": "量化的核心决策只有两步：第一，要不要重新训练（QAT vs PTQ）；第二，在免重训 PTQ 里到底压缩谁（仅权重 / 权重+激活 / KV Cache）。",
+      "analogy": "把精确到小数点后 4 位的笨重游标卡尺，换成刻度略粗但轻便 4 倍的短尺；所有算法创新都在避免“刻度变粗把关键数字量歪”。",
+      "key_details": [
+        "Task-based（需重训）：QAT；Task-agnostic（免重训）：PTQ",
+        "工程甜点区：W3/W4 仅权重量化、W8A8 联合量化、2–4 bit KV Cache 量化"
+      ],
+      "tags": [
+        "core",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 3"
+      ]
+    },
+    {
+      "id": "method:slicegpt-llmpruner-flap-sheared",
+      "title": "结构化代表：SliceGPT · LLM-Pruner · Shortened LLaMA · FLAP · Sheared LLaMA",
+      "short_label": "SliceGPT / LLM-Pruner / FLAP",
+      "type": "method",
+      "domain": "pruning",
+      "summary": "SliceGPT 利用计算不变性做逐层 PCA 旋转后直接切片（30% 提速 1.87×）；LLM-Pruner/Shortened LLaMA 分别剪宽度/深度配 LoRA；FLAP 靠偏置补偿免微调。",
+      "plain_explanation": "直接硬切通道很容易切掉重要特征；SliceGPT 先利用正交变换把重要信息旋转集中到主成分前列，再干净利落地切掉尾部，因此在 Table 2 中以最小掉点拿到真实 1.87× 加速！",
+      "analogy": "整理凌乱行李箱：直接扔右半边肯定丢贵重物（硬切）；SliceGPT 先按重要度旋转整理全叠到左边（PCA），再安心切掉右边最没用的 30%。",
+      "key_details": [
+        "SliceGPT：LLaMA2-70B 30% 剪枝，ΔPPL 仅 +1.73，实测 1.87× 加速",
+        "LLM-Pruner（依赖检测 + 剪宽度 + LoRA）：LLaMA-13B 20%，ΔPPL +3.6",
+        "Shortened LLaMA（剪整层 Block + LoRA）：LLaMA-7B 35%，ΔPPL +10.5",
+        "FLAP（特征波动性 + 基线偏置补偿，免微调）：LLaMA-65B 50%，ΔPPL +7.09",
+        "Sheared LLaMA：拉格朗日乘子约束目标形状 + 动态批加载持续预训练"
+      ],
+      "tags": [
+        "core"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 4.2 & Table 2"
+      ]
+    },
+    {
+      "id": "method:sparsegpt-wanda-flashllm",
+      "title": "非结构化代表：SparseGPT · Wanda · SAMSP · DSnoT · Flash-LLM",
+      "short_label": "SparseGPT / Wanda / Flash-LLM",
+      "type": "method",
+      "domain": "pruning",
+      "summary": "SparseGPT 用逆 Hessian 稀疏回归免重训剪 50%；Wanda 用 |W|·||X||₂ 免 Hessian 秒级剪枝；Flash-LLM 通过片上 SRAM 还原破局硬件加速。",
+      "plain_explanation": "Wanda 为什么不能只看 |W| 而必须乘上输入激活范数 ||X||₂？因为水管阀门（权重）开得再小，只要接在 100× 激活异常值的高压消防栓上，剪掉它输出一样崩！Flash-LLM 则是把权重稀疏存显存省带宽，搬进高速片上缓存还原成稠密块送 Tensor Core 算。",
+      "analogy": "Wanda = 阀门大小 × 水压大小；Flash-LLM = 显存里压缩装箱省运费，进车间拆箱按标准流水线加工。",
+      "key_details": [
+        "SparseGPT：OPT-175B 50% 稀疏 ΔPPL -0.14（略优于原模型）",
+        "Wanda：LLaMA-65B 50% 稀疏 ΔPPL +1.01，免权重更新，Colab 几分钟跑完",
+        "SAMSP：按 Hessian 敏感度跨层动态分配稀疏率（LLaMA2-13B 50%，ΔPPL +0.63）",
+        "DSnoT：迭代剪枝-再生长；Flash-LLM：GPU Tensor Core 非结构化稀疏矩阵乘系统方案"
+      ],
+      "tags": [
+        "core",
+        "tuning_free",
+        "colab_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 4.1 & Table 2"
+      ]
+    },
+    {
+      "id": "paradigm:pruning-unstructured",
+      "title": "非结构化剪枝（Unstructured）",
+      "short_label": "非结构化剪枝",
+      "type": "paradigm",
+      "domain": "pruning",
+      "summary": "按细粒度删除单个独立权重，免重训即可达 50% 稀疏几乎不掉点，但产生不规则稀疏矩阵难以在通用 GPU 直接加速。",
+      "plain_explanation": "非结构化剪枝的“保精度能力”极强，但因为零散分布导致内存访问不连续，若没有专用稀疏解压算子（如 Flash-LLM），Table 2 里它们的原生加速比全是 `-`。",
+      "analogy": "",
+      "key_details": [
+        "代表：SparseGPT、Wanda、SAMSP、DSnoT，及硬件协同破局方案 Flash-LLM"
+      ],
+      "tags": [
+        "blindspot",
+        "tuning_free",
+        "colab_friendly"
+      ],
+      "blindspot_rank": 11,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 4.1"
+      ]
+    },
+    {
+      "id": "paradigm:pruning-structured",
+      "title": "结构化剪枝（Structured）",
+      "short_label": "结构化剪枝",
+      "type": "paradigm",
+      "domain": "pruning",
+      "summary": "整块移除神经元、通道、注意力头（宽度剪枝）或整层 Transformer 块（深度剪枝），矩阵维度真实缩小实现硬件无关加速，通常需 LoRA 或 KD 恢复。",
+      "plain_explanation": "按评估准则分为 Loss/梯度派（LLM-Pruner、Shortened LLaMA）、幅值/信号派（FLAP、SliceGPT）和正则化派（Sheared LLaMA），配合 Remark 2 的知识蒸馏可打造高质量瘦身小模型。",
+      "analogy": "",
+      "key_details": [
+        "宽度剪枝降每层矩阵宽，深度剪枝直接减少串行层数降延迟",
+        "硬件无关：剪完直接得到更小的稠密标准模型，可无缝叠加量化"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": 12,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 4.2"
+      ]
+    },
+    {
+      "id": "paradigm:pruning",
+      "title": "剪枝（Pruning）",
+      "short_label": "剪枝总纲",
+      "type": "paradigm",
+      "domain": "pruning",
+      "summary": "直接删除冗余的单个权重、通道/层或规整模式元素，整章核心在于「精度保留 vs. 硬件真实加速（MFU）」的三角权衡。",
+      "plain_explanation": "剪得越碎（非结构化）越保智商但 GPU 难加速；剪得越整块（结构化）真变小提速但伤元气需恢复；2:4 半结构化则是受特定硬件约束的折中派。",
+      "analogy": "给大树减重：逐片摘黄叶（非结构化）树形好看但货箱体积不变；整枝锯掉（结构化）立刻缩小体积装小车但得施肥恢复（LoRA/蒸馏）。",
+      "key_details": [
+        "三大粒度：非结构化（Sec 4.1）、结构化（Sec 4.2）、半结构化 N:M（Sec 4.3）",
+        "极端 90% 稀疏（如 DSnoT）仍会导致 PPL 崩溃（ΔPPL 2.08e4），纯剪枝存在清晰精度上限"
+      ],
+      "tags": [
+        "core"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 4 & Table 2"
+      ]
+    },
+    {
+      "id": "paradigm:pruning-semi-structured",
+      "title": "半结构化剪枝（2:4 N:M 稀疏）",
+      "short_label": "半结构化 (2:4 稀疏)",
+      "type": "paradigm",
+      "domain": "pruning",
+      "summary": "每 M 个连续元素保留 N 个非零值（典型为 2:4），由 NVIDIA Ampere（A100 / RTX 3060）Tensor Core 原生加速，但严格锁死 2:4 比例。",
+      "plain_explanation": "在精度与规整度间取折中：SparseGPT(2:4)、Wanda(2:4) 和 E-Sparse（信息熵 + 通道重排防强权重在 4 元组里互杀）都能在 Ampere 上跑出 1.24×–2× 加速，但低 batch 解码的显存红利常不如 4-bit 量化显著。",
+      "analogy": "部队每 4 人一排规定每排裁 2 人，队列规整能上专用加速车，但若 4 个神枪手站同一排会互杀，所以 E-Sparse 先调换站位再裁人。",
+      "key_details": [
+        "SparseGPT (2:4)：OPT-175B ΔPPL +0.39，加速 2×",
+        "E-Sparse (2:4)：LLaMA-65B ΔPPL +2.13，加速 1.53×",
+        "Wanda (2:4)：LLaMA-65B ΔPPL +2.69，加速 1.24×",
+        "硬件锁死：Ampere Tensor Core 仅加速 2:4，其它 N:M 比例无原生加速"
+      ],
+      "tags": [
+        "tuning_free",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 4.3 & Table 2"
+      ]
+    },
+    {
+      "id": "insight:remarks-5-to-7",
+      "title": "作者洞见 Remark 5–7（OOD 泛化 · 黑白盒两段接力 · 内部结构）",
+      "short_label": "Remarks 5–7（蒸馏战略）",
+      "type": "insight",
+      "domain": "distillation",
+      "summary": "Remark 5 指出黑盒蒸馏 OOD 泛化软肋；Remark 6 提出「闭源→黑盒→开源→白盒→小模型」两段接力；Remark 7 呼吁深挖 Transformer 层间交互。",
+      "plain_explanation": "如果最强教师是闭源的、拿不到 logits，可以先让悟性高的开源大师兄通过黑盒学会，再由开源大师兄把完整概率分布和隐层心法白盒传功给端侧极小模型！",
+      "analogy": "闭源大师只公开讲义（黑盒）→ 开源大师兄悟透整理成内功心法 → 手把手传功给端侧小师弟（白盒）。",
+      "key_details": [
+        "Remark 5：提升黑盒蒸馏数据多样性与 OOD 泛化",
+        "Remark 6：Closed-source → (Black-box KD) → Open-source → (White-box KD) → Student",
+        "Remark 7：超越输出 logits，探索层间连接与注意力内部交互蒸馏"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": 15,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 5.1 & Sec 5.2"
+      ]
+    },
+    {
+      "id": "method:minillm-gkd-ted",
+      "title": "白盒里程碑：MINILLM（反向 KL）· GKD（On-Policy）· TED（隐层对齐）",
+      "short_label": "MINILLM / GKD / TED",
+      "type": "method",
+      "domain": "distillation",
+      "summary": "MINILLM 用反向 KL 聚焦高概率主峰防幻觉；GKD 让学生在自生成序列上接受教师反馈治 Exposure Bias；TED 用任务感知滤波器逐层对齐隐层。",
+      "plain_explanation": "名厨会 100 道菜，学徒脑容量只够记 10 道：正向 KL 逼学徒 100 道都沾一点结果全炒糊（胡言乱语）；MINILLM 反向 KL 让学徒死磕 10 道招牌菜做到满分！GKD 则是让学徒真下厨炒一遍、名厨站旁边逐勺纠错，彻底治好“背标准答案行、自己一写就歪”的毛病。",
+      "analogy": "反向 KL = 死磕 10 道招牌菜不贪全；On-Policy (GKD) = 真刀真枪下厨让师傅现场挑刺。",
+      "key_details": [
+        "MINILLM：首个开源生成式 LLM 白盒蒸馏，Reverse KL (mode-seeking) 显著优于 Forward KL (mode-covering)",
+        "GKD：On-Policy 采样缓解训练-推理分布偏移（Exposure Bias），支持灵活切换散度损失",
+        "TED：Task-aware filters 逐层缩小师生隐藏状态鸿沟"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": 14,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 5.2"
+      ]
+    },
+    {
+      "id": "paradigm:kd-blackbox",
+      "title": "黑盒蒸馏（迁移 CoT / ICL / IF 涌现能力）",
+      "short_label": "黑盒蒸馏 (CoT/ICL/IF)",
+      "type": "paradigm",
+      "domain": "distillation",
+      "summary": "仅利用教师生成的文本数据构造蒸馏集微调小模型，重点迁移思维链（CoT）、上下文学习（ICL）与指令遵循（IF）三大涌现能力。",
+      "plain_explanation": "面对闭源强模型或显存装不下教师的 Colab 环境，先离线让强教师生成带推理步骤、反思纠错甚至负样本错题的高质量数据，再微调小模型。但要注意小模型容量有限，专精单科常挤占通用能力，且黑盒样本难穷尽 OOD 分布（Remark 5）。",
+      "analogy": "买名师出版的《真题详解与错题本》自学——虽看不到老师脑中犹豫的概率分布，但有清晰步骤和反例照样大幅提分。",
+      "key_details": [
+        "CoT 蒸馏：Distilling Step-by-Step、双学生拆解+求解、代码思维 PaD (PoT)、对比反事实防捷径、交互自反思 DRA、正负样本联合学习；警示：专精数学常降通用性（Fu et al.）",
+        "ICL 蒸馏：Meta-ICT vs Multitask-ICT（后者更强但更费算力）、AICD",
+        "IF 蒸馏：Lion（造难题）、LaMini-LM（258 万指令）、SELF-INSTRUCT（自举）、Selective Reflection-Tuning（学生择优吸收）"
+      ],
+      "tags": [
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 5.1 & Remark 5"
+      ]
+    },
+    {
+      "id": "paradigm:kd-whitebox",
+      "title": "白盒蒸馏（分布与中间隐层对齐）",
+      "short_label": "白盒蒸馏 (Logits/隐层)",
+      "type": "paradigm",
+      "domain": "distillation",
+      "summary": "直接访问开源教师的输出概率分布（logits）与中间层隐藏状态，相比黑盒纯文本传递更丰富的“暗知识”。",
+      "plain_explanation": "传统正向 KL 在生成式大模型上会逼着小模型去硬背大模型的冷门长尾导致胡言乱语；现代生成式白盒蒸馏通过反向 KL（MINILLM）、自生成纠错 On-Policy（GKD）与任务感知中间层对齐（TED）实现质变。",
+      "analogy": "",
+      "key_details": [
+        "代表工作：MINILLM、GKD、TED",
+        "Colab 省显存技巧：可离线预存开源教师的 Top-K logits 再训小模型"
+      ],
+      "tags": [
+        "core"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 5.2"
+      ]
+    },
+    {
+      "id": "paradigm:knowledge-distillation",
+      "title": "知识蒸馏（Knowledge Distillation, KD）",
+      "short_label": "知识蒸馏总纲",
+      "type": "paradigm",
+      "domain": "distillation",
+      "summary": "将庞大教师模型（Teacher LLM）的能力迁移到更小、更快的独立学生模型（Student LM），按教师可见度分为黑盒蒸馏与白盒蒸馏。",
+      "plain_explanation": "与其给老教授拼命减肥，不如请老教授带出一位精干的年轻徒弟独立出诊——既能彻底突破原模型参数体积下限，又能修复结构化剪枝的掉点。",
+      "analogy": "",
+      "key_details": [
+        "属于 Task-based（需训练/微调）范式",
+        "按教师开放程度分：黑盒 KD（仅文本输出）vs 白盒 KD（开放 logits 分布与中间隐层）"
+      ],
+      "tags": [
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 5"
+      ]
+    },
+    {
+      "id": "qa:galgame-mt-distillation",
+      "title": "Q6 垂类翻译蒸馏：少量人工精翻 + 强教师合成语料的合规与配方",
+      "short_label": "垂类剧本蒸馏配方 (Q6)",
+      "type": "qa",
+      "domain": "distillation",
+      "summary": "垂类剧本翻译可采用 Seq-KD + 人工精修两阶段配方；建议优先使用 Apache 2.0/MIT 开源强教师规避闭源 ToS 风险，并结合上下文、QE 过滤与偏好优化去翻译腔。",
+      "plain_explanation": "不要把珍贵的几千句人工精翻淹没在几万条合成语料里：先用开源强教师（带上下文+说话人+人设）合成语料 QLoRA 打底，再用人工精翻精修并配对「人工精翻 vs 僵硬机翻」跑轻量 CPO/DPO 去翻译腔；同时把“严格遵守外部术语表”训进指令遵循能力。",
+      "analogy": "",
+      "key_details": [
+        "合规平替：优先选 MIT/Apache 2.0 强开源教师（DeepSeek-V3/R1、Qwen3-32B/235B），避免闭源 API 反蒸馏条款风险",
+        "评测纪律：按不同作品严格切分训练/测试集防泄漏，不公开分发受版权保护原剧本",
+        "质量优先：用 MetricX-24 QE / xCOMET-QE + 规则过滤垫底 20% 噪声合成句"
+      ],
+      "tags": [
+        "colab_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "精读问答 Q6"
+      ]
+    },
+    {
+      "id": "method:lplr-asvd-laser",
+      "title": "低秩分解代表：LPLR · ASVD · LASER",
+      "short_label": "LPLR / ASVD / LASER",
+      "type": "method",
+      "domain": "low_rank",
+      "summary": "LPLR 实现随机低秩+低精度双压缩；ASVD 引入激活感知缩放与异构层压缩率；LASER 揭示特定层降秩反而能去噪提分。",
+      "plain_explanation": "直接对权重做 SVD 会被激活异常值坑惨，ASVD 沿用与 SmoothQuant/AWQ/Wanda 相同的直觉先按激活分布缩放再 SVD；而 LASER 给出反直觉惊喜——截断特定层高阶尾部奇异分量相当于去除噪声记忆，反而提升了罕见事实回忆和抗问句改写能力！",
+      "analogy": "",
+      "key_details": [
+        "LPLR：Random sketching 近似列空间 → 量化 → 投影，天然融合低秩与量化",
+        "ASVD：输入激活对角矩阵缩放 + 按层奇异值分布异构分配秩",
+        "LASER（Sharma et al., 2024）：Layer-Selective Rank Reduction 去噪增益"
+      ],
+      "tags": [
+        "core",
+        "tuning_free"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 6"
+      ]
+    },
+    {
+      "id": "paradigm:low-rank-factorization",
+      "title": "低秩分解（Low-Rank Factorization）",
+      "short_label": "低秩分解 (W ≈ UV)",
+      "type": "paradigm",
+      "domain": "low_rank",
+      "summary": "将庞大权重矩阵 W (m×n) 近似拆解为两个瘦长稠密矩阵乘积 U (m×k)·V (k×n)，同步压缩参数量与 FLOPs 且无需专用稀疏硬件算子。",
+      "plain_explanation": "相比非结构化剪枝需要稀疏算子、仅权重量化需要反量化内核，低秩分解出来的 U 和 V 依然是标准稠密矩阵，天然吃满 cuBLAS 算力，且可以和低比特量化正交叠加。",
+      "analogy": "把 4K 高清但背景有规律的海报存成“底图模板 U × 少量配色系数 V”，普通打印机不用改装就能直接高速打印。",
+      "key_details": [
+        "参数量与矩阵乘复杂度同步从 mn 降至 k(m+n)（当 k ≪ m, n）",
+        "深层思想共鸣：DeepSeek MLA 本质上就是把低秩潜在投影写进了 KV Cache 架构"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly",
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": 16,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 6"
+      ]
+    },
+    {
+      "id": "method:eggroll-bp-free",
+      "title": "无反向传播训练：EGGROLL（低秩进化策略）与 MeZO",
+      "short_label": "EGGROLL / 无反传训练",
+      "type": "method",
+      "domain": "architecture_ext",
+      "summary": "EGGROLL 用低秩随机扰动让大种群共享主权重达到 69–91% 批量推理吞吐，显存接近纯推理且不要求可微，但预训练需 180× GPU-hours，Colab 上须精准选任务。",
+      "plain_explanation": "常规有监督微调（SFT/蒸馏）有精确梯度，Colab 上 QLoRA + 梯度检查点完胜无反传；但在「不可微结果奖励后训练（对标 GRPO）」或「直接在 4-bit/纯整数不可微权重上微调」场景下，EGGROLL 省显存、高并发的优势才会真正爆发。",
+      "analogy": "反向传播像精准名师逐题改错（学得快但占内存），EGGROLL 像同时派出一千个分身去试错、只看考分汇总经验——最适合没有可微解题步骤的黑盒考试。",
+      "key_details": [
+        "EGGROLL (arXiv:2511.16652)：单个体扰动低秩 E_i = A_i B_i^T（r=1 即可），加权汇总仍达满秩更新",
+        "避坑 1：int8 RNN 从头预训练靠百万种群，总 GPU-hours 为 BP 的 ~180 倍，有限算力切忌用于预训练",
+        "避坑 2：标准 Transformer 长序列受 KV Cache 限制并发种群（论文主力选固定状态的 RWKV-7）",
+        "互补点：天然绕开 QAT 依赖 STE 近似梯度的不可微难题"
+      ],
+      "tags": [
+        "blindspot",
+        "colab_friendly"
+      ],
+      "blindspot_rank": 6,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "精读问答 Q3 & Q4",
+        "https://arxiv.org/abs/2511.16652"
+      ]
+    },
+    {
+      "id": "method:deepseek-ocr-deepencoder",
+      "title": "视觉 Token 压缩与定位案例：DeepSeek-OCR (DeepEncoder)",
+      "short_label": "DeepSeek-OCR / DeepEncoder",
+      "type": "method",
+      "domain": "architecture_ext",
+      "summary": "采用「SAM 局部窗口注意力 → 2 层卷积 16× 下采样 → CLIP 全局注意力」并配 3B-MoE 解码器，在保留 2D 空间坐标定位的同时实现 7–20× 视觉 Token 压缩。",
+      "plain_explanation": "传统 Q-Former 或无序池化容易打乱二维位置导致定位漂移；DeepEncoder 前端靠 SAM 窗口注意力保留高分辨率细节，中间用规则 2D 卷积（stride=2）保住网格空间拓扑，并加 grounding 坐标监督，大幅减 Token 而不丢定位。",
+      "analogy": "",
+      "key_details": [
+        "arXiv:2510.18234（及 DeepSeek-OCR 2）；1024×1024 的 4096 patches 压缩至 256 视觉 tokens",
+        "证明了「架构/Token 层压缩」与「本综述参数压缩」正交兼容"
+      ],
+      "tags": [
+        "rtx3060_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "精读问答 Q1",
+        "https://arxiv.org/abs/2510.18234"
+      ]
+    },
+    {
+      "id": "paradigm:broad-efficiency-stack",
+      "title": "广义轻量化四层全景：参数 × Token × 架构模块 × 推理/训练系统",
+      "short_label": "广义轻量化四层",
+      "type": "paradigm",
+      "domain": "architecture_ext",
+      "summary": "本综述聚焦「第 1 层参数压缩」，而广义轻量化还包含「输入 Token 压缩」「高效模块替换（MLA/MoE）」与「低开销训练/推理系统」，四层正交可乘法叠加。",
+      "plain_explanation": "自注意力复杂度是 O(L²)，把输入 Token 长度 L 砍掉 10× 的收益往往比 4-bit 权重量化更猛；再叠加 MoE 稀疏激活、MLA 压 KV Cache 和 4-bit 量化，就能打出多维乘数级提效。",
+      "analogy": "汽车省油不只靠车身换轻材料（参数压缩），还能少拉废货（Token 压缩）、换混动引擎（模块替换）和路线调度（系统优化）。",
+      "key_details": [
+        "第 1 层：参数压缩（量化 / 剪枝 / 蒸馏 / 低秩）",
+        "第 2 层：Token / 上下文压缩（如 DeepSeek-OCR DeepEncoder、视觉剪 Token）",
+        "第 3 层：高效架构替换（MLA / GQA / MoE / 线性注意力）",
+        "第 4 层：推理与低开销训练系统（FlashAttention / 投机解码 / QLoRA / EGGROLL）"
+      ],
+      "tags": [
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": null,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "精读问答 Q1"
+      ]
+    },
+    {
+      "id": "qa:module-replacement-order",
+      "title": "Q2 实战原则：模块替换应在量化前（FP16）还是量化后做？",
+      "short_label": "先替换对齐，后统一量化",
+      "type": "qa",
+      "domain": "architecture_ext",
+      "summary": "除数学等价算子替换外，模块替换需局部对齐微调，且必须先在 FP16/BF16 未量化模型上完成训练，最后再统一校准量化。",
+      "plain_explanation": "替换模块会彻底改变下游每一层的激活分布，让旧 PTQ 参数瞬间失配；且低比特离散权重噪声大不利于收敛。若 Colab 显存装不下 FP16，则借 QLoRA 冻结 4-bit 主干、高精度训新模块与 LoRA，合并回 FP16 后再统一量化。",
+      "analogy": "先在高清母带里剪辑换配乐调色，全部定稿后再压成 MP4；绝不能先压成马赛克再往里硬塞新镜头。",
+      "key_details": [
+        "黄金流水线：FP16 基座 → 模块替换 + 对齐/蒸馏微调 → 统一 PTQ/QAT（敏感小模块可保 FP16/FP8）"
+      ],
+      "tags": [
+        "blindspot",
+        "core",
+        "colab_friendly"
+      ],
+      "blindspot_rank": 5,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "精读问答 Q2"
+      ]
+    },
+    {
+      "id": "challenge:six-future-directions",
+      "title": "六大开放挑战：Roofline · Scaling Law · AutoML · 可解释性 · 经典迁移",
+      "short_label": "Section 7 六大挑战",
+      "type": "challenge",
+      "domain": "future",
+      "summary": "总结 LLM 压缩的六大未解难题：更强算法、经典小模型术大尺度化、Roofline 硬件部署评估、压缩态 Scaling Law、AutoML 自动搜索与压缩可解释性。",
+      "plain_explanation": "Roofline（屋顶线模型）就像给特定显卡画的一张限速地形图——左坡卡带宽、右顶卡算力，把压缩模型标上去立刻知道优化方向；而压缩态 Scaling Law、AutoML 逐层搜索与可解释性则是后续最肥沃的科研立项金矿。",
+      "analogy": "Roofline = 硬件限速地形图；AutoML = 请 AI 自动给每一层挑最合适的位宽与剪枝率，摆脱人工拍脑袋。",
+      "key_details": [
+        "7.1 更先进的压缩方法：缩小压缩后与原模型的精度鸿沟",
+        "7.2 经典术大尺度化：彩票假设（Lottery Ticket）、参数共享迁移到 LLM",
+        "7.3 推理与部署评估：引入 Roofline Model（算术强度 / 显存 / 吞吐协同分析）",
+        "7.4 Scaling Law 张力：揭示固定显存预算下参数量与位宽的最优前沿（如后来 ParetoQ）",
+        "7.5 AutoML 压缩：Meta-Learning / NAS 自动定制学生结构与逐层压缩策略",
+        "7.6 可解释性：阐明 CoT 蒸馏与剪枝/量化究竟保留和擦除了何种知识"
+      ],
+      "tags": [
+        "blindspot",
+        "core"
+      ],
+      "blindspot_rank": 17,
+      "source_papers": [
+        "arxiv:2308.07633"
+      ],
+      "references": [
+        "Sec 7.1–7.6"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "bottleneck:activation-outliers",
+      "target": "bottleneck:kv-cache-memory-wall",
+      "relation": "inspires",
+      "label": "Key Cache 同样呈现按通道聚集的异常值规律",
+      "source_papers": []
+    },
+    {
+      "source": "bottleneck:vram-triad",
+      "target": "bottleneck:kv-cache-memory-wall",
+      "relation": "covers",
+      "label": "KV Cache 是显存三大件中随上下文动态膨胀的核心一项",
+      "source_papers": []
+    },
+    {
+      "source": "bottleneck:vram-triad",
+      "target": "bottleneck:memory-vs-compute-bound",
+      "relation": "tradeoff_with",
+      "label": "庞大的静态权重搬运直接造成 Decode 阶段的显存带宽墙",
+      "source_papers": []
+    },
+    {
+      "source": "challenge:six-future-directions",
+      "target": "bottleneck:memory-vs-compute-bound",
+      "relation": "evaluates_with",
+      "label": "Sec 7.3 引入 Roofline Model 诊断带宽/算力真实瓶颈",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "challenge:six-future-directions",
+      "target": "metric:flops-vs-mfu",
+      "relation": "inspires",
+      "label": "将硬件算术强度与实际利用率纳入压缩优化目标",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "insight:remarks-1-to-4",
+      "target": "bottleneck:calibration-sensitivity",
+      "relation": "covers",
+      "label": "Remark 4 警示校准集分布敏感度",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "insight:remarks-5-to-7",
+      "target": "paradigm:kd-blackbox",
+      "relation": "combines_with",
+      "label": "Remark 6：先黑盒蒸馏到开源教师，再白盒深度蒸馏到端侧小模型",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "insight:remarks-5-to-7",
+      "target": "paradigm:kd-whitebox",
+      "relation": "inspires",
+      "label": "Remark 7 呼吁进一步利用 Transformer 层间连接",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:awq",
+      "target": "bottleneck:activation-outliers",
+      "relation": "solves",
+      "label": "依据输入激活幅值识别并缩放保护关键权重通道",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:awq",
+      "target": "paradigm:ptq-weight-only",
+      "relation": "sub_category_of",
+      "label": "激活感知 Top 1% 保护派",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:deepseek-ocr-deepencoder",
+      "target": "bottleneck:kv-cache-memory-wall",
+      "relation": "solves",
+      "label": "7–20× 砍输入视觉 Token 直接削减 O(L²) 注意力与 KV 占用",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:deepseek-ocr-deepencoder",
+      "target": "paradigm:broad-efficiency-stack",
+      "relation": "sub_category_of",
+      "label": "Token 压缩 + 轻量 MoE 解码器范例",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:eggroll-bp-free",
+      "target": "paradigm:qat",
+      "relation": "inspires",
+      "label": "无反传特性天然绕开 QAT 取整不可微难题",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:eggroll-bp-free",
+      "target": "bottleneck:vram-triad",
+      "relation": "solves",
+      "label": "省去反向激活与动量显存，天然兼容不可微/纯整数权重",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:eggroll-bp-free",
+      "target": "paradigm:broad-efficiency-stack",
+      "relation": "sub_category_of",
+      "label": "无反向传播低显存优化分支",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:gptq",
+      "target": "paradigm:ptq-weight-only",
+      "relation": "sub_category_of",
+      "label": "逆 Hessian 误差补偿派",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:kivi-kvquant-wkvquant",
+      "target": "paradigm:ptq-weight-only",
+      "relation": "combines_with",
+      "label": "WKVQuant / AWQ+KIVI 联合压缩权重与 KV",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:kivi-kvquant-wkvquant",
+      "target": "paradigm:ptq-kv-cache",
+      "relation": "sub_category_of",
+      "label": "KV Cache 量化核心代表作",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:llm-qat-bitdistiller-onebit",
+      "target": "paradigm:qat",
+      "relation": "sub_category_of",
+      "label": "全参 QAT 推进至 1–2 bit",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:llmint8-rptq-olive-fp4",
+      "target": "bottleneck:activation-outliers",
+      "relation": "solves",
+      "label": "用 FP16 隔离、通道聚类、OVP 或 FP4 指数位驯服异常值",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:llmint8-rptq-olive-fp4",
+      "target": "paradigm:ptq-weight-activation",
+      "relation": "sub_category_of",
+      "label": "隔离 / 重排 / 借位 / 浮点格式流派",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:lplr-asvd-laser",
+      "target": "bottleneck:activation-outliers",
+      "relation": "solves",
+      "label": "ASVD 按输入激活通道分布缩放权重后再做 SVD",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:lplr-asvd-laser",
+      "target": "paradigm:low-rank-factorization",
+      "relation": "sub_category_of",
+      "label": "随机低秩量化 / 激活感知 SVD / 层级降秩去噪",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:minillm-gkd-ted",
+      "target": "paradigm:kd-whitebox",
+      "relation": "sub_category_of",
+      "label": "反向 KL / On-Policy / 任务感知层间对齐",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:qlora-l4q",
+      "target": "paradigm:qat",
+      "relation": "mitigates",
+      "label": "Remark 1：用 PEFT 缓解全参 QAT 高成本",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:qlora-l4q",
+      "target": "bottleneck:vram-triad",
+      "relation": "solves",
+      "label": "冻结 4-bit 主干大幅削减训练显存",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:quip",
+      "target": "paradigm:ptq-weight-only",
+      "relation": "sub_category_of",
+      "label": "正交旋转非相干 2-bit 派",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:slicegpt-llmpruner-flap-sheared",
+      "target": "method:quip",
+      "relation": "inspires",
+      "label": "SliceGPT 与 QuIP 共享正交旋转计算不变性思想",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:slicegpt-llmpruner-flap-sheared",
+      "target": "paradigm:pruning-structured",
+      "relation": "sub_category_of",
+      "label": "Loss / 幅值 PCA / 正则化三派代表",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:smoothquant",
+      "target": "bottleneck:activation-outliers",
+      "relation": "solves",
+      "label": "逐通道缩放将激活尖峰难度转移给权重",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:smoothquant",
+      "target": "paradigm:ptq-weight-activation",
+      "relation": "sub_category_of",
+      "label": "等效平滑迁移派代表",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:sparsegpt-wanda-flashllm",
+      "target": "bottleneck:activation-outliers",
+      "relation": "inspires",
+      "label": "Wanda 用 |W|·||X||₂ 避开高激活通道，与 AWQ 同源共鸣",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:sparsegpt-wanda-flashllm",
+      "target": "method:gptq",
+      "relation": "inspires",
+      "label": "SparseGPT 与 GPTQ 共享逆 Hessian 逐层补锅数学框架",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:sparsegpt-wanda-flashllm",
+      "target": "paradigm:pruning-unstructured",
+      "relation": "sub_category_of",
+      "label": "非结构化剪枝核心代表与系统破局",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "method:spqr-squeezellm-lutgemm",
+      "target": "paradigm:ptq-weight-only",
+      "relation": "sub_category_of",
+      "label": "非均匀聚类 / 稀疏异常值 / 查表加速派",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "challenge:six-future-directions",
+      "relation": "covers",
+      "label": "Sec 7 提出六大开放挑战",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "insight:remarks-1-to-4",
+      "relation": "covers",
+      "label": "提炼量化与剪枝 4 条核心 Remark",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "insight:remarks-5-to-7",
+      "relation": "covers",
+      "label": "提炼知识蒸馏 3 条战略 Remark",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "metric:flops-vs-mfu",
+      "relation": "covers",
+      "label": "Sec 2.1 定义 6 大效率指标",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "metric:ppl-and-benchmarks",
+      "relation": "covers",
+      "label": "Sec 2.2 梳理 4 类能力评测体系",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "paradigm:knowledge-distillation",
+      "relation": "covers",
+      "label": "Sec 5 系统综述知识蒸馏",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "paradigm:low-rank-factorization",
+      "relation": "covers",
+      "label": "Sec 6 系统综述低秩分解",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "paradigm:pruning",
+      "relation": "covers",
+      "label": "Sec 4 系统综述剪枝范式",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "paradigm:quantization",
+      "relation": "covers",
+      "label": "Sec 3 系统综述量化范式",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paper:arxiv-2308-07633",
+      "target": "insight:critical-reading-notes",
+      "relation": "inspires",
+      "label": "精读核查与 2024 后新路线衔接",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:broad-efficiency-stack",
+      "target": "paradigm:quantization",
+      "relation": "combines_with",
+      "label": "架构/Token 提效与参数量化可正交乘法叠加",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:kd-blackbox",
+      "target": "paradigm:knowledge-distillation",
+      "relation": "sub_category_of",
+      "label": "仅凭文本样本迁移三大涌现能力",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:kd-whitebox",
+      "target": "paradigm:knowledge-distillation",
+      "relation": "sub_category_of",
+      "label": "访问 logits 与中间隐层深度迁移",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:low-rank-factorization",
+      "target": "paradigm:ptq-weight-only",
+      "relation": "combines_with",
+      "label": "LPLR / SVD+4-bit 实现稠密矩阵双压缩",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:pruning",
+      "target": "metric:ppl-and-benchmarks",
+      "relation": "evaluates_with",
+      "label": "Table 2 以 WikiText-2 ΔPPL、压缩率与加速比评估",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:pruning",
+      "target": "bottleneck:calibration-sensitivity",
+      "relation": "tradeoff_with",
+      "label": "Remark 4：免训练剪枝同样高度依赖校准集分布",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:pruning-semi-structured",
+      "target": "paradigm:pruning",
+      "relation": "sub_category_of",
+      "label": "2:4 规整稀疏（Ampere 折中派）",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:pruning-semi-structured",
+      "target": "metric:flops-vs-mfu",
+      "relation": "tradeoff_with",
+      "label": "Ampere 仅原生加速 2:4 比例，受硬件模式锁死",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:pruning-structured",
+      "target": "paradigm:knowledge-distillation",
+      "relation": "combines_with",
+      "label": "Remark 2：结构化剪枝 + 知识蒸馏恢复精度（如 Minitron）",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:pruning-structured",
+      "target": "paradigm:pruning",
+      "relation": "sub_category_of",
+      "label": "整通道/整层剪枝（真变瘦、需恢复）",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:pruning-unstructured",
+      "target": "paradigm:pruning",
+      "relation": "sub_category_of",
+      "label": "逐权重剪枝（保精度、难加速）",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:pruning-unstructured",
+      "target": "metric:flops-vs-mfu",
+      "relation": "tradeoff_with",
+      "label": "不规则稀疏导致通用 GPU MFU 暴跌，理论 FLOPs 减半却难提速",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:ptq-kv-cache",
+      "target": "bottleneck:kv-cache-memory-wall",
+      "relation": "solves",
+      "label": "将历史 KV 压至 2–4 bit 释放长上下文显存",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:ptq-kv-cache",
+      "target": "paradigm:quantization",
+      "relation": "sub_category_of",
+      "label": "免重训路线 C（长文本显存）",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:ptq-weight-activation",
+      "target": "bottleneck:memory-vs-compute-bound",
+      "relation": "solves",
+      "label": "启用低比特 Tensor Core 打破 Prefill/大 Batch 算力墙",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:ptq-weight-activation",
+      "target": "paradigm:quantization",
+      "relation": "sub_category_of",
+      "label": "免重训路线 B（W8A8 / W4A4）",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:ptq-weight-only",
+      "target": "bottleneck:memory-vs-compute-bound",
+      "relation": "solves",
+      "label": "削减 4× 权重显存搬运量打破 Decode 带宽墙",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:ptq-weight-only",
+      "target": "bottleneck:vram-triad",
+      "relation": "solves",
+      "label": "直接压缩静态权重显存至 1/4",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:ptq-weight-only",
+      "target": "paradigm:quantization",
+      "relation": "sub_category_of",
+      "label": "免重训路线 A（3–4 bit 甜点）",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:ptq-weight-only",
+      "target": "bottleneck:calibration-sensitivity",
+      "relation": "tradeoff_with",
+      "label": "Remark 4：GPTQ/AWQ 校准集选偏会伤下游领域能力",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:qat",
+      "target": "paradigm:quantization",
+      "relation": "sub_category_of",
+      "label": "需重训路线（主攻 1–2 bit）",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "paradigm:quantization",
+      "target": "metric:ppl-and-benchmarks",
+      "relation": "evaluates_with",
+      "label": "Table 1 以 WikiText-2/C4 ΔPPL 与实测加速比评估",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "qa:galgame-mt-distillation",
+      "target": "paradigm:kd-blackbox",
+      "relation": "inspires",
+      "label": "垂类剧本翻译落地：开源强教师 Seq-KD + 人工精翻 CPO/DPO",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "qa:module-replacement-order",
+      "target": "method:qlora-l4q",
+      "relation": "combines_with",
+      "label": "Colab 显存不足时可用 QLoRA 省显存对齐新模块",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    },
+    {
+      "source": "qa:module-replacement-order",
+      "target": "paradigm:broad-efficiency-stack",
+      "relation": "tradeoff_with",
+      "label": "替换模块改变激活分布，需先 FP16 对齐再统一量化",
+      "source_papers": [
+        "arxiv:2308.07633"
+      ]
+    }
+  ],
+  "benchmarks": [
+    {
+      "method_id": "method:llm-qat-bitdistiller-onebit",
+      "method_name": "LLM-QAT",
+      "category": "QAT",
+      "base_model": "LLaMA-30B",
+      "config": "W4A8KV16",
+      "compression_or_bits": "W4 / A8 / KV16",
+      "metric_delta": "WikiText-2 +0.5 | C4 +0.9",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "自生成数据免外部语料蒸馏"
+    },
+    {
+      "method_id": "method:llm-qat-bitdistiller-onebit",
+      "method_name": "BitDistiller",
+      "category": "QAT",
+      "base_model": "LLaMA2-13B",
+      "config": "W2A16KV16",
+      "compression_or_bits": "W2 / A16",
+      "metric_delta": "WikiText-2 +1.9",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "QAT + 自蒸馏，专攻 sub-4-bit"
+    },
+    {
+      "method_id": "method:llm-qat-bitdistiller-onebit",
+      "method_name": "OneBit",
+      "category": "QAT",
+      "base_model": "LLaMA-13B",
+      "config": "W1A16KV16",
+      "compression_or_bits": "W1 / A16",
+      "metric_delta": "WikiText-2 +4.09 | C4 +3.64",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "1-bit 权重矩阵表示与初始化"
+    },
+    {
+      "method_id": "method:gptq",
+      "method_name": "GPTQ",
+      "category": "Weight-Only PTQ",
+      "base_model": "OPT-175B",
+      "config": "W3A16",
+      "compression_or_bits": "3-bit",
+      "metric_delta": "WikiText-2 +0.34 | C4 +0.23",
+      "speedup": "3.24×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "逆 Hessian 逐层误差补偿"
+    },
+    {
+      "method_id": "method:awq",
+      "method_name": "AWQ",
+      "category": "Weight-Only PTQ",
+      "base_model": "LLaMA2-70B",
+      "config": "W3A16",
+      "compression_or_bits": "3-bit",
+      "metric_delta": "WikiText-2 +0.42",
+      "speedup": "3.2×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "激活感知 Top 1% 逐通道缩放"
+    },
+    {
+      "method_id": "method:spqr-squeezellm-lutgemm",
+      "method_name": "SpQR",
+      "category": "Weight-Only PTQ",
+      "base_model": "LLaMA-30B",
+      "config": "W3.89A16",
+      "compression_or_bits": "3.89-bit",
+      "metric_delta": "WikiText-2 +0.15 | C4 +0.10",
+      "speedup": "2.0×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "稀疏高精度存储离群权重"
+    },
+    {
+      "method_id": "method:spqr-squeezellm-lutgemm",
+      "method_name": "SqueezeLLM",
+      "category": "Weight-Only PTQ",
+      "base_model": "LLaMA-13B",
+      "config": "W3A16",
+      "compression_or_bits": "3-bit",
+      "metric_delta": "WikiText-2 +0.51 | C4 +0.67",
+      "speedup": "2.4×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "Hessian 加权 k-means 非均匀量化"
+    },
+    {
+      "method_id": "method:spqr-squeezellm-lutgemm",
+      "method_name": "LUT-GEMM",
+      "category": "Weight-Only PTQ",
+      "base_model": "LLaMA-65B",
+      "config": "W3A16",
+      "compression_or_bits": "3-bit",
+      "metric_delta": "WikiText-2 +0.14",
+      "speedup": "2.04×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "BCQ 查找表加速"
+    },
+    {
+      "method_id": "method:quip",
+      "method_name": "QuIP",
+      "category": "Weight-Only PTQ",
+      "base_model": "LLaMA2-70B",
+      "config": "W2A16",
+      "compression_or_bits": "2-bit",
+      "metric_delta": "WikiText-2 +3.007 | C4 +3.228",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "LDL + 正交矩阵非相干处理"
+    },
+    {
+      "method_id": "method:llmint8-rptq-olive-fp4",
+      "method_name": "LLM.int8()",
+      "category": "Weight-Activation PTQ",
+      "base_model": "OPT-13B",
+      "config": "W8A8",
+      "compression_or_bits": "W8 / A8",
+      "metric_delta": "C4 0.00",
+      "speedup": "1.22×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "异常通道抽离走 FP16，近无损"
+    },
+    {
+      "method_id": "method:smoothquant",
+      "method_name": "SmoothQuant",
+      "category": "Weight-Activation PTQ",
+      "base_model": "OPT-175B",
+      "config": "W8A8",
+      "compression_or_bits": "W8 / A8",
+      "metric_delta": "WikiText-2 +0.18",
+      "speedup": "1.56×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "逐通道缩放平滑激活异常值"
+    },
+    {
+      "method_id": "method:llmint8-rptq-olive-fp4",
+      "method_name": "OliVe",
+      "category": "Weight-Activation PTQ",
+      "base_model": "BLOOM-7B",
+      "config": "W4A4",
+      "compression_or_bits": "W4 / A4",
+      "metric_delta": "WikiText-2 +2.11 | C4 +2.24",
+      "speedup": "4.5×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "OVP 异常值-牺牲品配对硬件编码"
+    },
+    {
+      "method_id": "method:llmint8-rptq-olive-fp4",
+      "method_name": "OmniQuant",
+      "category": "Weight-Activation PTQ",
+      "base_model": "LLaMA-7B",
+      "config": "W4A6",
+      "compression_or_bits": "W4 / A6",
+      "metric_delta": "WikiText-2 +0.41 | C4 +0.55",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "可学习等效变换 + 可学习权重截断"
+    },
+    {
+      "method_id": "method:kivi-kvquant-wkvquant",
+      "method_name": "KVQuant",
+      "category": "KV Cache PTQ",
+      "base_model": "LLaMA-65B",
+      "config": "W16A16KV2",
+      "compression_or_bits": "KV 2-bit",
+      "metric_delta": "WikiText-2 +0.19 | C4 +0.11",
+      "speedup": "1.4×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "Pre-RoPE Key 按通道 + 非均匀量化，支持 10M 上下文"
+    },
+    {
+      "method_id": "method:kivi-kvquant-wkvquant",
+      "method_name": "WKVQuant",
+      "category": "KV Cache PTQ",
+      "base_model": "LLaMA-13B",
+      "config": "W4A16KV4",
+      "compression_or_bits": "W4 + KV4",
+      "metric_delta": "WikiText-2 +0.12 | C4 +0.14",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "权重与 KV Cache 联合 4-bit 量化"
+    },
+    {
+      "method_id": "method:sparsegpt-wanda-flashllm",
+      "method_name": "SparseGPT (Unstructured)",
+      "category": "Unstructured Pruning",
+      "base_model": "OPT-175B",
+      "config": "50% sparsity",
+      "compression_or_bits": "50%",
+      "metric_delta": "WikiText-2 -0.14",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "免重训逆 Hessian 稀疏回归"
+    },
+    {
+      "method_id": "method:sparsegpt-wanda-flashllm",
+      "method_name": "Wanda (Unstructured)",
+      "category": "Unstructured Pruning",
+      "base_model": "LLaMA-65B",
+      "config": "50% sparsity",
+      "compression_or_bits": "50%",
+      "metric_delta": "WikiText-2 +1.01",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "|W|×||X||₂ 免 Hessian、免权重更新"
+    },
+    {
+      "method_id": "method:sparsegpt-wanda-flashllm",
+      "method_name": "DSnoT",
+      "category": "Unstructured Pruning",
+      "base_model": "LLaMA-65B",
+      "config": "90% sparsity",
+      "compression_or_bits": "90%",
+      "metric_delta": "WikiText-2 +2.08e4 (崩盘)",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "警示：极端 90% 纯剪枝仍崩溃"
+    },
+    {
+      "method_id": "method:slicegpt-llmpruner-flap-sheared",
+      "method_name": "SliceGPT",
+      "category": "Structured Pruning",
+      "base_model": "LLaMA2-70B",
+      "config": "30% structured",
+      "compression_or_bits": "30%",
+      "metric_delta": "WikiText-2 +1.73",
+      "speedup": "1.87×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "计算不变性 PCA 旋转切片，结构化中表现突出"
+    },
+    {
+      "method_id": "method:slicegpt-llmpruner-flap-sheared",
+      "method_name": "LLM-Pruner",
+      "category": "Structured Pruning",
+      "base_model": "LLaMA-13B",
+      "config": "20% width + LoRA",
+      "compression_or_bits": "20%",
+      "metric_delta": "WikiText-2 +3.6",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "依赖检测 + 梯度分组 + LoRA 恢复"
+    },
+    {
+      "method_id": "method:slicegpt-llmpruner-flap-sheared",
+      "method_name": "FLAP",
+      "category": "Structured Pruning",
+      "base_model": "LLaMA-65B",
+      "config": "50% structured",
+      "compression_or_bits": "50%",
+      "metric_delta": "WikiText-2 +7.09",
+      "speedup": "-",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "特征波动性 + 基线偏置补偿，免微调"
+    },
+    {
+      "method_id": "paradigm:pruning-semi-structured",
+      "method_name": "SparseGPT (2:4)",
+      "category": "Semi-Structured Pruning",
+      "base_model": "OPT-175B",
+      "config": "2:4 sparsity",
+      "compression_or_bits": "2:4 (50%)",
+      "metric_delta": "WikiText-2 +0.39",
+      "speedup": "2.0×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "Ampere Tensor Core 原生 2:4 加速"
+    },
+    {
+      "method_id": "paradigm:pruning-semi-structured",
+      "method_name": "E-Sparse (2:4)",
+      "category": "Semi-Structured Pruning",
+      "base_model": "LLaMA-65B",
+      "config": "2:4 + shuffle",
+      "compression_or_bits": "2:4 (50%)",
+      "metric_delta": "WikiText-2 +2.13",
+      "speedup": "1.53×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "信息熵 + 通道重排防强权重互杀"
+    },
+    {
+      "method_id": "paradigm:pruning-semi-structured",
+      "method_name": "Wanda (2:4)",
+      "category": "Semi-Structured Pruning",
+      "base_model": "LLaMA-65B",
+      "config": "2:4 sparsity",
+      "compression_or_bits": "2:4 (50%)",
+      "metric_delta": "WikiText-2 +2.69",
+      "speedup": "1.24×",
+      "source_paper": "arxiv:2308.07633",
+      "notes": "每 4 元素按 |W|×||X||₂ 留 2"
+    }
+  ],
+  "stats": {
+    "paper_count": 1,
+    "node_count": 43,
+    "edge_count": 70,
+    "benchmark_count": 24,
+    "blindspot_count": 17,
+    "nodes_by_type": {
+      "bottleneck": 5,
+      "challenge": 1,
+      "insight": 3,
+      "method": 15,
+      "metric": 2,
+      "paper": 1,
+      "paradigm": 14,
+      "qa": 2
+    },
+    "nodes_by_domain": {
+      "architecture_ext": 4,
+      "distillation": 6,
+      "evaluation": 3,
+      "fundamentals": 6,
+      "future": 1,
+      "low_rank": 2,
+      "pruning": 6,
+      "quantization": 15
+    }
+  }
+}
